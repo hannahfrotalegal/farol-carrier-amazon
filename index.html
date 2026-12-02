@@ -350,7 +350,7 @@
     <div style="overflow-x:auto"><table>
       <thead><tr>
         <th>Identificador</th><th>Tipo equip.</th><th>Transportadora</th>
-        <th>Usuário</th><th>Data checklist</th><th>Placa carreta</th><th>Transp. viagem</th><th>Anomalia</th>
+        <th>Usuário</th><th>Data checklist</th><th>Placa carreta</th><th>Transp. viagem</th>
       </tr></thead><tbody id="tbody2"></tbody>
     </table></div>
     <div class="pager"><button id="prev2">◀ Anterior</button><span id="pinfo2"></span><button id="next2">Próxima ▶</button></div>
@@ -377,7 +377,9 @@
   </div>
   <div class="grid half">
     <div class="panel"><h3>Top 10 transportadoras — nº de inspeções com anomalia</h3><div class="cw" style="height:300px"><canvas id="chAnCar"></canvas></div></div>
-    <div class="panel"><h3>Taxa de anomalia (%) por transportadora (mín. 30 checks)</h3><div class="cw" style="height:300px"><canvas id="chRate"></canvas></div></div>
+    <div class="panel"><h3>Taxa de anomalia (%) por transportadora (mín. 30 checks)</h3>
+      <div style="font-size:11px;color:var(--muted);margin:-4px 0 6px">Taxa = inspeções com anomalia (pelo menos 1 item NOK) ÷ total de inspeções da transportadora, com os filtros acima. Só entram transportadoras com 30 inspeções ou mais; mostra as 10 maiores taxas.</div>
+      <div class="cw" style="height:300px"><canvas id="chRate"></canvas></div></div>
   </div>
   <div class="grid half">
     <div class="panel"><h3>NOK por grupo do checklist</h3><div class="cw"><canvas id="chGroup"></canvas></div></div>
@@ -391,7 +393,7 @@
     <div class="tableTop"><h3 style="margin:0">Detalhe das inspeções com anomalia</h3><div class="tag" id="tblCount3"></div></div>
     <div style="overflow-x:auto"><table>
       <thead><tr>
-        <th>Origem</th><th>Identificador</th><th>Tipo equip.</th><th>Transportadora</th><th>Usuário</th>
+        <th>Origem</th><th>Identificador</th><th>Tipo equip.</th><th>Transportadora</th>
         <th>Data checklist</th><th>Placa carreta</th><th>VRID</th><th>Itens reprovados (NOK)</th>
       </tr></thead><tbody id="tbody3"></tbody>
     </table></div>
@@ -414,7 +416,6 @@
     <button class="btn ghost" id="auReset">Limpar</button>
     <button class="btn" id="auCsv">Baixar CSV</button>
   </div>
-  <div class="note"><b>Inspeção de Segurança</b> — só as inspeções do <b>Miguel</b> (Miguel de Sousa Cardoso); as de outros usuários não entram em nenhum indicador. Mesma placa inspecionada mais de uma vez no mesmo dia = vale a <b>mais recente</b>. Transportadora = a informada pelo Miguel no checklist (observação de "Transportadora da Viagem no Cadastro do Motorista?" ou, se ele usou o outro campo, de "Veículo Ativo no Sistema?"); antes de 01/11/2026, sem essa informação, vale a 1ª transportadora do cadastro. <b>Situação</b> = "Equipamento Aprovado para Operação?" (S = Aprovada, N = Reprovada). <b>Não cadastrado</b> = a placa ainda não está na base de equipamentos do Frota Legal (se for cadastrada depois da inspeção, passa a aparecer como cadastrada). Nas inspeções feitas com a placa teste ASDFG, a placa real vem da observação de "Veículo Ativo no Sistema?". Os filtros acima valem para a página inteira.</div>
   <div class="kpis" id="kpisA"></div>
   <div class="grid two">
     <div class="panel"><h3>Placas por cobertura de inspeção</h3><div class="cw"><canvas id="chCov"></canvas></div></div>
@@ -424,9 +425,9 @@
     <div class="tableTop"><h3 style="margin:0">Auditorias realizadas por dia</h3><div class="tag" id="mgCount"></div></div>
     <div class="filters" style="margin:6px 0 4px">
       <div class="f"><label>Período</label><select id="mgRange">
-        <option value="7">Últimos 7 dias</option>
-        <option value="10" selected>Últimos 10 dias</option>
-        <option value="30">Últimos 30 dias</option>
+        <option value="5">Últimos 5 dias úteis</option>
+        <option value="10" selected>Últimos 10 dias úteis</option>
+        <option value="20">Últimos 20 dias úteis</option>
         <option value="all">Todo o período</option>
         <option value="custom">Personalizado</option>
       </select></div>
@@ -434,7 +435,7 @@
       <div class="f"><label>Até (data)</label><input type="date" id="mgTo"></div>
     </div>
     <div class="cw" id="cwMg" style="height:300px"><canvas id="chMg"></canvas></div>
-    <div class="note" style="margin:6px 0 0">Contagem diária de inspeções de auditoria (já com os filtros do topo). Use o <b>Período</b> (padrão: últimos 10 dias) ou informe <b>De/Até</b> para ver outras datas.</div>
+    <div class="note" style="margin:6px 0 0">Contagem diária de inspeções de auditoria (já com os filtros do topo), só em dias úteis (segunda a sexta). Use o <b>Período</b> (padrão: últimos 10 dias úteis) ou informe <b>De/Até</b> para ver outras datas.</div>
   </div>
   <div class="panel">
     <div class="tableTop"><h3 style="margin:0">Detalhe das inspeções de auditor</h3><div class="tag" id="auCount"></div></div>
@@ -449,15 +450,6 @@
 
 <!-- ============ ABA: DIVERGÊNCIAS ============ -->
 <div class="wrap view" id="view-div">
-  <div class="note"><b>Divergências de transportadora.</b> A aderência é contada pela transportadora da <b>viagem</b> (base Amazon). Aqui aparecem as viagens em que o
-    <b>checklist de pré-uso que casou com a viagem</b> (o mesmo usado na aderência, por VRID ou placa) aponta <b>outra transportadora</b> — a informada pelo motorista
-    (normalizada pelo de-para) ou, sem texto, a do cadastro do veículo. Ajuda a achar erro de digitação, veículo compartilhado ou checklist feito na transportadora errada.
-    <b>Não comparável</b> = a viagem ou o checklist não tem sigla no de-para.</div>
-  <div class="kpis" id="kpisDv"></div>
-  <div class="grid" style="grid-template-columns:1fr 1fr">
-    <div class="panel"><h3>Divergências por transportadora da viagem</h3><div class="cw" id="cwDvTr" style="height:320px"><canvas id="chDvTr"></canvas></div></div>
-    <div class="panel"><h3>Transportadora apontada no checklist</h3><div class="cw" id="cwDvCk" style="height:320px"><canvas id="chDvCk"></canvas></div></div>
-  </div>
   <div class="filters">
     <div class="f"><label>Situação</label><select id="dvCat"><option value="1">Divergentes</option><option value="2">Não comparáveis</option><option value="">Todas</option></select></div>
     <div class="f"><label>Semana</label><select id="dvWeek"></select></div>
@@ -468,6 +460,11 @@
     <button class="btn ghost" id="dvReset">Limpar</button>
     <button class="btn" id="dvCsv">Baixar CSV</button>
   </div>
+  <div class="note"><b>Divergências de transportadora.</b> A aderência é contada pela transportadora da <b>viagem</b> (base Amazon). Aqui aparecem as viagens em que o
+    <b>checklist de pré-uso que casou com a viagem</b> (o mesmo usado na aderência, por VRID ou placa) aponta <b>outra transportadora</b> — a informada pelo motorista
+    (normalizada pelo de-para) ou, sem texto, a do cadastro do veículo. Ajuda a achar erro de digitação, veículo compartilhado ou checklist feito na transportadora errada.
+    <b>Não comparável</b> = a viagem ou o checklist não tem sigla no de-para.</div>
+  <div class="kpis" id="kpisDv"></div>
   <div class="panel">
     <div class="tableTop"><h3 style="margin:0">Detalhe das viagens</h3><div class="tag" id="dvCount"></div></div>
     <div style="overflow-x:auto"><table>
@@ -490,7 +487,7 @@
     <button class="btn" id="pCsvCar">Baixar CSV (transportadora)</button>
     <button class="btn" id="pCsv">Baixar CSV (detalhe)</button>
   </div>
-  <div class="note"><b>Documentos cobrados</b> no Frota Legal (Prontuário de Equipamentos e Prontuário de Condutores do dia; só entram os documentos que estão sendo cobrados). Situação: <b style="color:#15803d">OK</b> = em dia · <b style="color:#b45309">RV</b> = reprovado · <b style="color:#b91c1c">NOK</b> = pendente (NOK, NO e PV). Documento "N/A" não é cobrado daquele veículo/condutor e fica fora dos percentuais. Os filtros acima valem para a página inteira.</div>
+  <div class="note"><b>Documentos cobrados</b> no Frota Legal (Prontuário de Equipamentos e Prontuário de Condutores do dia; só entram os documentos que estão sendo cobrados). Situação: <b style="color:#15803d">OK</b> = em dia · <b style="color:#b45309">RV</b> = reprovado · <b style="color:#b91c1c">NOK</b> = pendente. Documento "N/A" não é cobrado daquele veículo/condutor e fica fora dos percentuais. Os filtros acima valem para a página inteira.</div>
   <div class="kpis" id="kpisD"></div>
   <div class="grid two" style="grid-template-columns:1fr 1fr">
     <div class="panel"><h3>Documentos de veículos</h3><div class="cw" id="cwDocV" style="height:300px"><canvas id="chDocV"></canvas></div></div>
@@ -502,7 +499,8 @@
     <div style="overflow-x:auto"><table><thead id="theadPCar"></thead><tbody id="tbodyPCar"></tbody></table></div>
   </div>
   <div class="panel">
-    <div class="tableTop"><h3 style="margin:0">Detalhe por veículo e condutor</h3><div class="tag" id="pCount"></div></div>
+    <div class="tableTop"><h3 style="margin:0">Detalhe por veículo ou condutor</h3>
+      <div style="display:flex;gap:10px;align-items:center"><label style="font-size:12px;color:#555">Mostrar</label><select id="pVer"><option value="v">Veículos</option><option value="c">Condutores</option></select><div class="tag" id="pCount"></div></div></div>
     <div style="margin:4px 0 8px;font-size:11px;color:var(--muted)">Cada linha tem uma única transportadora. Veículo ou condutor cadastrado em mais de uma transportadora aparece uma vez para cada uma e entra na contagem de todas elas.</div>
     <div style="overflow-x:auto"><table><thead id="theadP"></thead><tbody id="tbodyP"></tbody></table></div>
     <div class="pager"><button id="pPrev">◀ Anterior</button><span id="pInfo"></span><button id="pNext">Próxima ▶</button></div>
@@ -512,12 +510,6 @@
 
 <!-- ============ ABA 6: COMBUSTÍVEL ============ -->
 <div class="wrap view" id="view-fuel">
-  <div class="note">Tipo de <b>combustível sinalizado</b> por equipamento (fonte: base de Equipamentos). <b>Sem informação</b> = equipamento sem nenhum tipo de combustível sinalizado. Classificação por prioridade: Elétrico › Biometano › Diesel. <i>Quando uma placa atua em mais de uma transportadora, ela conta em <b>cada</b> uma — não há linha com várias transportadoras juntas; por isso a soma por transportadora pode ser maior que o total de equipamentos.</i></div>
-  <div class="kpis" id="kpisF"></div>
-  <div class="grid two">
-    <div class="panel"><h3>Distribuição por combustível</h3><div class="cw"><canvas id="chFuel"></canvas></div></div>
-    <div class="panel"><h3>Top 15 transportadoras — equipamentos SEM informação de combustível</h3><div class="cw" style="height:360px"><canvas id="chFuelSem"></canvas></div></div>
-  </div>
   <div class="filters">
     <div class="f"><label>Transportadora</label><select id="fuCarrier"></select></div>
     <div class="f"><label>Combustível</label><select id="fuCat"></select></div>
@@ -525,6 +517,12 @@
     <button class="btn ghost" id="fuReset">Limpar</button>
     <button class="btn" id="fuCsvCar">Baixar CSV (transportadora)</button>
     <button class="btn" id="fuCsv">Baixar CSV (equipamento)</button>
+  </div>
+  <div class="note">Tipo de <b>combustível sinalizado</b> por equipamento (fonte: base de Equipamentos). <b>Sem informação</b> = equipamento sem nenhum tipo de combustível sinalizado. Classificação por prioridade: Elétrico › Biometano › Diesel. <i>Quando uma placa atua em mais de uma transportadora, ela conta em <b>cada</b> uma — não há linha com várias transportadoras juntas; por isso a soma por transportadora pode ser maior que o total de equipamentos.</i></div>
+  <div class="kpis" id="kpisF"></div>
+  <div class="grid two">
+    <div class="panel"><h3>Distribuição por combustível</h3><div class="cw"><canvas id="chFuel"></canvas></div></div>
+    <div class="panel"><h3>Top 15 transportadoras — equipamentos SEM informação de combustível</h3><div class="cw" style="height:360px"><canvas id="chFuelSem"></canvas></div></div>
   </div>
   <div class="panel" style="margin-bottom:18px">
     <div class="tableTop"><h3 style="margin:0">Combustível por transportadora</h3><div class="tag" id="fuCarCount"></div></div>
@@ -695,6 +693,14 @@
         (I.nokRows||[]).forEach(r=>{const k=r[0]+'|'+r[4];if(vn.has(k))return;vn.add(k);const n=r.slice();n[1]=ti.get(I.tipos[r[1]]);n[2]=ci.get(I.carriers[r[2]]);n[7]=mi.get(I.months[r[7]]);n[8]=r[8].map(x=>ii.get(I.items[x]));n[9]=wi.get(I.weeks[r[9]]);nk.push(n);});});
       D.insp=Object.assign({},P[0].insp,{carriers:car,tipos:tip,items:its,item_groups:its.map(nm=>grp[nm]||''),weeks:wks,months:mos,
         agg,semRows:sem,nokRows:nk,total:agg.length,com_vrid:com,sem_vrid:sem.length,nok_total:nokT});}
+    // ---------- Inspeções sem VRID (semv: 1 transportadora por checklist -> pacotes não se repetem) ----------
+    if(P[0].semv){const L=k=>uni(P.map(p=>p.semv[k]||[]));
+      const car=L('carriers'),tip=L('tipos'),wks=uni(P.map(p=>p.semv.weeks),ord),mos=uni(P.map(p=>p.semv.months),(a,b)=>mk(a)-mk(b));
+      const ci=idx(car),ti=idx(tip),wi=idx(wks),mi=idx(mos),agg=[],sem=[];
+      P.forEach(p=>{const V=p.semv;
+        V.agg.forEach(r=>agg.push([ci.get(V.carriers[r[0]]),mi.get(V.months[r[1]]),ti.get(V.tipos[r[2]]),r[3],r[4],wi.get(V.weeks[r[5]])]));
+        V.semRows.forEach(r=>{const n=r.slice();n[1]=ti.get(V.tipos[r[1]]);n[2]=ci.get(V.carriers[r[2]]);n[8]=mi.get(V.months[r[8]]);n[9]=wi.get(V.weeks[r[9]]);sem.push(n);});});
+      D.semv={carriers:car,tipos:tip,weeks:wks,months:mos,agg,semRows:sem,total:agg.length,com_vrid:agg.filter(a=>a[3]).length,sem_vrid:sem.length};}
     // ---------- Divergências (viagem tem 1 dona -> soma direta) ----------
     if(P[0].div){const rows=[],v=new Set();P.forEach(p=>p.div.rows.forEach(r=>{if(v.has(r[0]))return;v.add(r[0]);rows.push(r)}));
       const s=k=>P.reduce((a,p)=>a+(p.div[k]||0),0);
@@ -704,11 +710,10 @@
       P.forEach(p=>{const F=p.fuel;
         F.rows.forEach(r=>{const n=r.slice();n[1]=ci.get(F.carriers[r[1]]);rows.push(n);if(!vp.has(r[0])){vp.add(r[0]);dist[r[3]]++;}});
         F.byCarrier.forEach(r=>{const c=ci.get(F.carriers[r[0]]),o=byc.get(c)||[c,0,0,0,0];for(let j=1;j<r.length;j++)o[j]=(o[j]||0)+r[j];byc.set(c,o);});});
-      D.fuel=Object.assign({},P[0].fuel,{carriers:car,rows,dist,total:vp.size,byCarrier:[...byc.values()].sort((a,b)=>(b[1]+b[2]+b[3]+b[4])-(a[1]+a[2]+a[3]+a[4]))});}
+      D.fuel=Object.assign({},P[0].fuel,{nomes:Object.assign({},...P.map(p=>p.fuel.nomes||{})),carriers:car,rows,dist,total:vp.size,byCarrier:[...byc.values()].sort((a,b)=>(b[1]+b[2]+b[3]+b[4])-(a[1]+a[2]+a[3]+a[4]))});}
     D.__juntado=P.length;
     return D;
   }
-  
   async function runApp(key){
     carregando(true); let dados;
     try{
@@ -1158,23 +1163,24 @@ function exportCsv(){const h=['VRID','Transportadora','Semana','Mes','Data viage
 function aggFilter(mi,ci,ti,wi){return I.agg.filter(a=>(mi<0||a[1]===mi)&&(ci<0||a[0]===ci)&&(ti<0||a[2]===ti)&&(wi==null||wi<0||a[5]===wi))}
 function grpShort(g){return g.replace(/^\s*\d+\.\s*/,'')}
 
-// ================= ABA 2 (SEM VRID) =================
+// ================= ABA 2 (SEM VRID) — revisada 02/12/2026: transportadora da viagem (regra das Anomalias), em código =================
+const SV=D.semv||D.insp;
 const sWeek=el('sWeek'),sMonth=el('sMonth'),sCarrier=el('sCarrier'),sAnom=el('sAnom'),sSearch=el('sSearch');
-opt(sWeek,'','Todas'); I.weeks.forEach(w=>opt(sWeek,w,w));
-opt(sMonth,'','Todos'); I.months.forEach(m=>opt(sMonth,m,m));
-opt(sCarrier,'','Todas'); I.carriers.map((c,i)=>[c,i]).sort((a,b)=>a[0].localeCompare(b[0])).forEach(([c,i])=>opt(sCarrier,i,c));
+opt(sWeek,'','Todas'); SV.weeks.forEach(w=>opt(sWeek,w,w));
+opt(sMonth,'','Todos'); SV.months.forEach(m=>opt(sMonth,m,m));
+msel(sCarrier,SV.carriers.map((c,i)=>[String(i),c]).sort((a,b)=>a[1].localeCompare(b[1])));
 opt(sAnom,'','Todas'); ['OK','NOK'].forEach(a=>opt(sAnom,a,a));
 let page2=0,filtered2=[],chVrid,chTop,r2done=false;
 [sWeek,sMonth,sCarrier,sAnom].forEach(s=>s.addEventListener('change',()=>{page2=0;render2()}));
 sSearch.addEventListener('input',()=>{page2=0;render2()});
 el('sReset').onclick=()=>{[sWeek,sMonth,sCarrier,sAnom].forEach(s=>s.value='');sSearch.value='';page2=0;render2()};
-el('sCsv').onclick=()=>{const h=['Identificador','Tipo','Transportadora','Usuario','Data checklist','Placa carreta','Transp viagem','Anomalia'];const L=[h.join(';')];
-  filtered2.forEach(r=>L.push([r[0],I.tipos[r[1]],I.carriers[r[2]],r[3],r[4],r[5],r[6],r[7]].map(x=>'"'+String(x==null?'':x).replace(/"/g,'""')+'"').join(';')));dl(L.join('\n'),'inspecoes_sem_vrid.csv');};
+el('sCsv').onclick=()=>{const h=['Identificador','Tipo','Transportadora','Usuario','Data checklist','Placa carreta','Transp viagem'];const L=[h.join(';')];
+  filtered2.forEach(r=>L.push([r[0],SV.tipos[r[1]],SV.carriers[r[2]],r[3],r[4],r[5],r[6]].map(x=>'"'+String(x==null?'':x).replace(/"/g,'""')+'"').join(';')));dl(L.join('\n'),'inspecoes_sem_vrid.csv');};
 el('prev2').onclick=()=>{if(page2>0){page2--;drawTable2()}};
 el('next2').onclick=()=>{if((page2+1)*PP<filtered2.length){page2++;drawTable2()}};
 function render2(){
-  const wi=sWeek.value===''?-1:I.weeks.indexOf(sWeek.value), mi=sMonth.value===''?-1:I.months.indexOf(sMonth.value), ci=sCarrier.value===''?-1:+sCarrier.value;
-  const fa=aggFilter(mi,ci,-1,wi);
+  const wi=sWeek.value===''?-1:SV.weeks.indexOf(sWeek.value), mi=sMonth.value===''?-1:SV.months.indexOf(sMonth.value), cs=msSet(sCarrier,true);
+  const fa=SV.agg.filter(a=>(mi<0||a[1]===mi)&&(!cs||cs.has(a[0]))&&(wi<0||a[5]===wi));
   const tot=fa.length, com=fa.filter(a=>a[3]===1).length, sem=tot-com;
   el('kpis2').innerHTML='';
   kpiCard(el('kpis2'),'b','Total de inspeções',tot.toLocaleString('pt-BR'),'');
@@ -1186,9 +1192,9 @@ function render2(){
     options:{responsive:true,maintainAspectRatio:false,cutout:'55%',plugins:{legend:{position:'bottom',labels:{boxWidth:12}},
       datalabels:{display:()=>tot>0,color:'#fff',font:{weight:'bold',size:12},formatter:(v)=>tot>0?(v/tot*100).toFixed(1)+'%':''}}}});
   // top10 carriers sem VRID (dos semRows filtrados por semana/mes/carrier)
-  const semF=I.semRows.filter(r=>(mi<0||r[8]===mi)&&(ci<0||r[2]===ci)&&(wi<0||r[9]===wi));
+  const semF=SV.semRows.filter(r=>(mi<0||r[8]===mi)&&(!cs||cs.has(r[2]))&&(wi<0||r[9]===wi));
   const bycar={};semF.forEach(r=>bycar[r[2]]=(bycar[r[2]]||0)+1);
-  const top=Object.entries(bycar).map(([i,n])=>[I.carriers[i],n]).sort((a,b)=>b[1]-a[1]).slice(0,10);
+  const top=Object.entries(bycar).map(([i,n])=>[SV.carriers[i],n]).sort((a,b)=>b[1]-a[1]).slice(0,10);
   if(chTop)chTop.destroy();
   chTop=new Chart(el('chTop'),{type:'bar',data:{labels:top.map(x=>x[0]),datasets:[{data:top.map(x=>x[1]),backgroundColor:'#dc2626'}]},
     options:{indexAxis:'y',responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},
@@ -1196,14 +1202,14 @@ function render2(){
   drawTable2();
 }
 function drawTable2(){
-  const wi=sWeek.value===''?-1:I.weeks.indexOf(sWeek.value), mi=sMonth.value===''?-1:I.months.indexOf(sMonth.value), ci=sCarrier.value===''?-1:+sCarrier.value, an=sAnom.value, q=sSearch.value.trim().toUpperCase();
-  filtered2=I.semRows.filter(r=>{
-    if(wi>=0&&r[9]!==wi)return false; if(mi>=0&&r[8]!==mi)return false; if(ci>=0&&r[2]!==ci)return false; if(an!==''&&r[7]!==an)return false;
-    if(q){const hay=(r[0]+' '+I.tipos[r[1]]+' '+I.carriers[r[2]]+' '+r[3]+' '+r[5]+' '+r[6]).toUpperCase();if(!hay.includes(q))return false;}
+  const wi=sWeek.value===''?-1:SV.weeks.indexOf(sWeek.value), mi=sMonth.value===''?-1:SV.months.indexOf(sMonth.value), cs=msSet(sCarrier,true), an=sAnom.value, q=sSearch.value.trim().toUpperCase();
+  filtered2=SV.semRows.filter(r=>{
+    if(wi>=0&&r[9]!==wi)return false; if(mi>=0&&r[8]!==mi)return false; if(cs&&!cs.has(r[2]))return false; if(an!==''&&r[7]!==an)return false;
+    if(q){const hay=(r[0]+' '+SV.tipos[r[1]]+' '+SV.carriers[r[2]]+' '+r[3]+' '+r[5]+' '+r[6]).toUpperCase();if(!hay.includes(q))return false;}
     return true;});
   const tb=el('tbody2');tb.innerHTML='';
   filtered2.slice(page2*PP,page2*PP+PP).forEach(r=>{const tr=document.createElement('tr');
-    tr.innerHTML=`<td>${esc(r[0])}</td><td>${esc(I.tipos[r[1]])}</td><td>${esc(I.carriers[r[2]])}</td><td>${esc(r[3])}</td><td>${esc(r[4])}</td><td>${esc(r[5])}</td><td>${esc(r[6])}</td><td class="${r[7]==='NOK'?'an2':'an1'}">${esc(r[7])}</td>`;
+    tr.innerHTML=`<td>${esc(r[0])}</td><td>${esc(SV.tipos[r[1]])}</td><td>${esc(SV.carriers[r[2]])}</td><td>${esc(r[3])}</td><td>${esc(r[4])}</td><td>${esc(r[5])}</td><td>${esc(r[6])}</td>`;
     tb.appendChild(tr);});
   el('tblCount2').textContent=filtered2.length.toLocaleString('pt-BR')+' inspeções';
   const pages=Math.max(1,Math.ceil(filtered2.length/PP));el('pinfo2').textContent=`Página ${page2+1} de ${pages}`;el('prev2').disabled=page2===0;el('next2').disabled=(page2+1)>=pages;
@@ -1218,14 +1224,14 @@ const aOrigem=el('aOrigem'),aWeek=el('aWeek'),aMonth=el('aMonth'),aCarrier=el('a
   opt(aWeek,'','Todas'); A.weeks.forEach(w=>opt(aWeek,w,w));
   opt(aMonth,'','Todos'); A.months.forEach(m=>opt(aMonth,m,m));
   msel(aCarrier,A.carriers.map((c,i)=>[String(i),c]).sort((a,b)=>a[1].localeCompare(b[1])));
-  opt(aTipo,'','Todos'); A.tipos.map((t,i)=>[t,i]).sort((a,b)=>a[0].localeCompare(b[0])).forEach(([t,i])=>opt(aTipo,i,t));
+  msel(aTipo,A.tipos.map((t,i)=>[String(i),t]).sort((a,b)=>a[1].localeCompare(b[1])));
 })();
 let page3=0,filtered3=[],chOkNok,chItems,chAnCar,chRate,chGroup,chTipo,chEvol;
 [aOrigem,aWeek,aMonth,aCarrier,aTipo].forEach(s=>s.addEventListener('change',()=>{page3=0;render3()}));
 aSearch.addEventListener('input',()=>{page3=0;render3()});
 el('aReset').onclick=()=>{[aOrigem,aWeek,aMonth,aCarrier,aTipo].forEach(s=>s.value='');aSearch.value='';page3=0;render3()};
-el('aCsv').onclick=()=>{const h=['Origem','Identificador','Tipo','Transportadora','Usuario','Data checklist','Placa carreta','VRID','Itens NOK'];const L=[h.join(';')];
-  filtered3.forEach(r=>L.push([A.origens[r[0]],r[1],A.tipos[r[2]],A.carriers[r[3]],r[4],r[5],r[6],r[7],r[10].map(k=>A.items[k]).join(' | ')].map(x=>'"'+String(x==null?'':x).replace(/"/g,'""')+'"').join(';')));dl(L.join('\n'),'inspecoes_anomalias.csv');};
+el('aCsv').onclick=()=>{const h=['Origem','Identificador','Tipo','Transportadora','Data checklist','Placa carreta','VRID','Itens NOK'];const L=[h.join(';')];
+  filtered3.forEach(r=>L.push([A.origens[r[0]],r[1],A.tipos[r[2]],A.carriers[r[3]],r[5],r[6],r[7],r[10].map(k=>A.items[k]).join(' | ')].map(x=>'"'+String(x==null?'':x).replace(/"/g,'""')+'"').join(';')));dl(L.join('\n'),'inspecoes_anomalias.csv');};
 el('prev3').onclick=()=>{if(page3>0){page3--;drawTable3()}};
 el('next3').onclick=()=>{if((page3+1)*PP<filtered3.length){page3++;drawTable3()}};
 function barH(canvas,labels,data,color,fmt){return new Chart(el(canvas),{type:'bar',data:{labels,datasets:[{data,backgroundColor:color}]},
@@ -1233,11 +1239,11 @@ function barH(canvas,labels,data,color,fmt){return new Chart(el(canvas),{type:'b
     datalabels:{display:true,anchor:'end',align:'right',color:'#374151',font:{weight:'bold',size:10},formatter:fmt||((v)=>v)}},scales:{x:{beginAtZero:true,grace:'10%'}}}});}
 function render3(){
   const os=msSet(aOrigem,true), cs=msSet(aCarrier,true);
-  const wi=aWeek.value===''?-1:A.weeks.indexOf(aWeek.value), mi=aMonth.value===''?-1:A.months.indexOf(aMonth.value), ti=aTipo.value===''?-1:+aTipo.value;
-  const fa=A.agg.filter(a=>(!os||os.has(a[0]))&&(!cs||cs.has(a[1]))&&(mi<0||a[2]===mi)&&(ti<0||a[3]===ti)&&(wi<0||a[4]===wi));
+  const wi=aWeek.value===''?-1:A.weeks.indexOf(aWeek.value), mi=aMonth.value===''?-1:A.months.indexOf(aMonth.value), ts=msSet(aTipo,true);
+  const fa=A.agg.filter(a=>(!os||os.has(a[0]))&&(!cs||cs.has(a[1]))&&(mi<0||a[2]===mi)&&(!ts||ts.has(a[3]))&&(wi<0||a[4]===wi));
   const tot=fa.length, nok=fa.filter(a=>a[5]===1).length, ok=tot-nok;
   const nq=aSearch.value.trim().toUpperCase();
-  const nf=A.nokRows.filter(r=>(!os||os.has(r[0]))&&(!cs||cs.has(r[3]))&&(mi<0||r[8]===mi)&&(ti<0||r[2]===ti)&&(wi<0||r[9]===wi));
+  const nf=A.nokRows.filter(r=>(!os||os.has(r[0]))&&(!cs||cs.has(r[3]))&&(mi<0||r[8]===mi)&&(!ts||ts.has(r[2]))&&(wi<0||r[9]===wi));
   const nItens=nf.reduce((s,r)=>s+r[10].length,0);
   const carrSet=new Set(nf.map(r=>r[3]));
   el('kpis3').innerHTML='';
@@ -1283,7 +1289,7 @@ function render3(){
 function drawTable3(){
   const tb=el('tbody3');tb.innerHTML='';
   filtered3.slice(page3*PP,page3*PP+PP).forEach(r=>{const tr=document.createElement('tr');
-    tr.innerHTML=`<td><span class="tag">${r[0]===1?'Auditoria':'Pré-uso'}</span></td><td>${esc(r[1])}</td><td>${esc(A.tipos[r[2]])}</td><td>${esc(A.carriers[r[3]])}</td><td>${esc(r[4])}</td><td>${esc(r[5])}</td><td>${esc(r[6])}</td><td>${esc(r[7])}</td><td class="wrapc"><div style="width:380px;white-space:normal">${esc(r[10].map(k=>A.items[k]).join(', '))}</div></td>`;
+    tr.innerHTML=`<td><span class="tag">${r[0]===1?'Auditoria':'Pré-uso'}</span></td><td>${esc(r[1])}</td><td>${esc(A.tipos[r[2]])}</td><td>${esc(A.carriers[r[3]])}</td><td>${esc(r[5])}</td><td>${esc(r[6])}</td><td>${esc(r[7])}</td><td class="wrapc"><div style="width:380px;white-space:normal">${esc(r[10].map(k=>A.items[k]).join(', '))}</div></td>`;
     tb.appendChild(tr);});
   el('tblCount3').textContent=filtered3.length.toLocaleString('pt-BR')+' inspeções com anomalia';
   const pages=Math.max(1,Math.ceil(filtered3.length/PP));el('pinfo3').textContent=`Página ${page3+1} de ${pages}`;el('prev3').disabled=page3===0;el('next3').disabled=(page3+1)>=pages;
@@ -1455,15 +1461,13 @@ function renderAud(){
   const f=auFiltros();AUF=f;
   auRows=AUD.filter(a=>{if(!f.base(a))return false;
     if(f.sit&&(f.sit==='-'?(a.sit==='Aprovada'||a.sit==='Reprovada'):a.sit!==f.sit))return false;
-    if(f.cad!==''&&(a.sc?'0':'1')!==f.cad)return false;return true;});
+    if(f.cad!==''&&(a.sc?'0':'1')!==f.cad)return false;return true;}).sort((x,y)=>x.dt<y.dt?1:x.dt>y.dt?-1:0);
   const pre=AU_PRE.filter(f.base), trips=AU_TRIP.filter(f.base);
   const audPl=new Set(auRows.filter(a=>!a.ni).map(a=>a.np)), prePl=new Set(pre.map(x=>x.np)), vrPl=new Set(trips.map(x=>x.np));
   const ap=auRows.filter(a=>a.sit==='Aprovada').length, rp=auRows.filter(a=>a.sit==='Reprovada').length, ss=auRows.length-ap-rp, nc=auRows.filter(a=>a.sc).length;
   el('kpisA').innerHTML='';
   kpiCard(el('kpisA'),'total','Inspeções de auditoria',auRows.length.toLocaleString('pt-BR'),'no período filtrado');
   kpiCard(el('kpisA'),'b','Placas inspecionadas',audPl.size.toLocaleString('pt-BR'),'placas distintas');
-  kpiCard(el('kpisA'),'a','Placas c/ VRID',vrPl.size.toLocaleString('pt-BR'),'viagens no período filtrado');
-  kpiCard(el('kpisA'),'g','Cobertura',pctOf(audPl.size,vrPl.size),'placas inspecionadas ÷ placas c/ VRID');
   kpiCard(el('kpisA'),'g','Aprovadas',ap.toLocaleString('pt-BR'),pctOf(ap,ap+rp)+' das com situação');
   kpiCard(el('kpisA'),'r','Reprovadas',rp.toLocaleString('pt-BR'),pctOf(rp,ap+rp)+(ss?' • '+ss+' sem situação':''));
   kpiCard(el('kpisA'),'r','Não cadastrados',nc.toLocaleString('pt-BR'),'placa fora da base de equipamentos');
@@ -1488,7 +1492,10 @@ function renderAud(){
 // Auditorias realizadas por dia (com os filtros do topo)
 let chMg;
 function mgAddDays(iso,d){const dt=new Date(iso+'T12:00:00Z');dt.setUTCDate(dt.getUTCDate()+d);return dt.toISOString().slice(0,10);}
-function mgEachDay(from,to){const out=[];let d=from,g=0;while(d<=to&&g<400){out.push(d);d=mgAddDays(d,1);g++;}return out;}
+const MG_DS=['dom','seg','ter','qua','qui','sex','sáb'];
+function mgDow(iso){return new Date(iso+'T12:00:00Z').getUTCDay();}
+// só dias úteis: as inspeções do Miguel são de segunda a sexta (Hannah, 02/12/2026)
+function mgEachDay(from,to){const out=[];let d=from,g=0;while(d<=to&&g<600){const w=mgDow(d);if(w!==0&&w!==6)out.push(d);d=mgAddDays(d,1);g++;}return out;}
 function renderMiguelDaily(){
   if(!el('chMg'))return;
   const dias=auRows.map(a=>a.d).filter(s=>/^\d{4}-\d{2}-\d{2}$/.test(s));
@@ -1497,15 +1504,15 @@ function renderMiguelDaily(){
   let from,to;
   if(mode==='custom'){from=el('mgFrom').value||mind;to=el('mgTo').value||maxd;}
   else if(mode==='all'){from=mind;to=maxd;}
-  else{from=mgAddDays(maxd,-(+mode-1));to=maxd;}
+  else{let k=0;from=maxd;while(k<+mode-1){from=mgAddDays(from,-1);const w=mgDow(from);if(w!==0&&w!==6)k++;}to=maxd;}   // últimos N dias úteis
   if(from>to){const t=from;from=to;to=t;}
   el('mgFrom').value=from;el('mgTo').value=to;
   const cnt={};dias.forEach(d=>{if(d>=from&&d<=to)cnt[d]=(cnt[d]||0)+1;});
   const days=mgEachDay(from,to),data=days.map(d=>cnt[d]||0),total=data.reduce((a,b)=>a+b,0);
-  el('mgCount').textContent=`${total.toLocaleString('pt-BR')} inspeções • ${days.length} dia(s) • média ${(days.length?total/days.length:0).toFixed(1)}/dia`;
+  el('mgCount').textContent=`${total.toLocaleString('pt-BR')} inspeções • ${days.length} dia(s) útil(eis) • média ${(days.length?total/days.length:0).toFixed(1)}/dia`;
   el('cwMg').style.height='300px';
   if(chMg)chMg.destroy();
-  chMg=new Chart(el('chMg'),{type:'bar',data:{labels:days.map(d=>d.slice(8,10)+'/'+d.slice(5,7)),datasets:[{label:'Auditorias',data,backgroundColor:'#FF9900'}]},
+  chMg=new Chart(el('chMg'),{type:'bar',data:{labels:days.map(d=>[d.slice(8,10)+'/'+d.slice(5,7),MG_DS[mgDow(d)]]),datasets:[{label:'Auditorias',data,backgroundColor:'#FF9900'}]},
     options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},
       datalabels:{display:days.length<=45,anchor:'end',align:'top',color:'#374151',font:{weight:'bold',size:10},formatter:(v)=>v||''}},
       scales:{y:{beginAtZero:true,ticks:{precision:0}}}}});
@@ -1531,7 +1538,7 @@ DOC_ITENS.forEach(x=>{x.cob=x.st.filter(v=>v>0).length;x.pend=x.st.some(v=>v>1);
 let chDocV,chDocC,pPage=0,pRows=[];
 (function(){if(!el('pCarrier'))return;
   const cs=[...new Set(DOC_ITENS.map(x=>x.cod))].sort((a,b)=>a.localeCompare(b));msel(el('pCarrier'),cs.map(c=>[c,c]));
-  ['pCarrier','pTipo','pSit'].forEach(i=>el(i).addEventListener('change',()=>{pPage=0;renderDoc()}));
+  ['pCarrier','pTipo','pSit','pVer'].forEach(i=>el(i).addEventListener('change',()=>{pPage=0;renderDoc()}));
   el('pSearch').addEventListener('input',()=>{pPage=0;renderDoc()});
   el('pReset').onclick=()=>{['pCarrier','pTipo','pSit','pSearch'].forEach(i=>el(i).value='');pPage=0;renderDoc()};
   el('pPrev').onclick=()=>{if(pPage>0){pPage--;drawDocDetail()}};el('pNext').onclick=()=>{if((pPage+1)*PP<pRows.length){pPage++;drawDocDetail()}};
@@ -1547,7 +1554,7 @@ function pctTd(ok,rv,nk){const tot=ok+rv+nk;if(!tot)return '<td style="color:#94
   return `<td style="color:${col};font-weight:700;cursor:help" title="${ok.toLocaleString('pt-BR')} OK de ${tot.toLocaleString('pt-BR')} cobrados · RV ${rv.toLocaleString('pt-BR')} · NOK ${nk.toLocaleString('pt-BR')}">${p.toFixed(1).replace('.',',')}%</td>`;}
 function docChart(old,canvas,labels,c){if(old)old.destroy();
   return new Chart(el(canvas),{type:'bar',data:{labels,datasets:[{label:'OK',data:c.map(x=>x[1]),backgroundColor:'#16a34a'},
-    {label:'RV (reprovado)',data:c.map(x=>x[2]),backgroundColor:'#f59e0b'},{label:'NOK (NOK + NO + PV)',data:c.map(x=>x[3]),backgroundColor:'#dc2626'}]},
+    {label:'RV (reprovado)',data:c.map(x=>x[2]),backgroundColor:'#f59e0b'},{label:'NOK',data:c.map(x=>x[3]),backgroundColor:'#dc2626'}]},
     options:{indexAxis:'y',responsive:true,maintainAspectRatio:false,scales:{x:{stacked:true,beginAtZero:true},y:{stacked:true}},
       plugins:{legend:{position:'bottom',labels:{boxWidth:12}},datalabels:stackLabels(),
         tooltip:{callbacks:{footer:(it)=>{const k=it[0].dataIndex,t=c[k][1]+c[k][2]+c[k][3];return t?('OK: '+(c[k][1]/t*100).toFixed(1).replace('.',',')+'% dos cobrados'):''}}}}}});}
@@ -1556,10 +1563,10 @@ function renderDoc(){
   const cv=docCont(V,NV), cc=docCont(C,NC);
   const sumOk=c=>c.reduce((a,x)=>a+x[1],0), sumCob=c=>c.reduce((a,x)=>a+x[1]+x[2]+x[3],0);
   el('kpisD').innerHTML='';
-  kpiCard(el('kpisD'),'total','Veículos',V.length.toLocaleString('pt-BR'),'no prontuário');
+  kpiCard(el('kpisD'),'total','Veículos ativos',V.length.toLocaleString('pt-BR'),'');
   kpiCard(el('kpisD'),'g','Veículos com todos os docs OK',V.filter(x=>x.allok).length.toLocaleString('pt-BR'),pctOf(V.filter(x=>x.allok).length,V.filter(x=>x.cob).length)+' dos com doc cobrado');
   kpiCard(el('kpisD'),'b','Docs de veículos OK',pctOf(sumOk(cv),sumCob(cv)),sumOk(cv).toLocaleString('pt-BR')+' de '+sumCob(cv).toLocaleString('pt-BR')+' cobrados');
-  kpiCard(el('kpisD'),'total','Condutores',C.length.toLocaleString('pt-BR'),'no prontuário');
+  kpiCard(el('kpisD'),'total','Condutores ativos',C.length.toLocaleString('pt-BR'),'');
   kpiCard(el('kpisD'),'g','Condutores com todos os docs OK',C.filter(x=>x.allok).length.toLocaleString('pt-BR'),pctOf(C.filter(x=>x.allok).length,C.filter(x=>x.cob).length)+' dos com doc cobrado');
   kpiCard(el('kpisD'),'b','Docs de condutores OK',pctOf(sumOk(cc),sumCob(cc)),sumOk(cc).toLocaleString('pt-BR')+' de '+sumCob(cc).toLocaleString('pt-BR')+' cobrados');
   el('cwDocV').style.height=Math.max(200,NV*48+90)+'px';el('cwDocC').style.height=Math.max(200,NC*48+90)+'px';
@@ -1575,35 +1582,33 @@ function renderDoc(){
     tr.innerHTML=`<td><b>${esc(c)}</b></td><td class="gsep">${o.v.size.toLocaleString('pt-BR')}</td>`+o.sv.map(x=>pctTd(x[1],x[2],x[3])).join('')+
       `<td class="gsep">${o.c.size.toLocaleString('pt-BR')}</td>`+o.sc.map(x=>pctTd(x[1],x[2],x[3])).join('');tb.appendChild(tr);});
   el('pCarCount').textContent=PCAR.length.toLocaleString('pt-BR')+' transportadoras';
-  pRows=rows.slice().sort((a,b)=>a.cod.localeCompare(b.cod)||(a.t<b.t?1:a.t>b.t?-1:0)||String(a.nm).localeCompare(b.nm));
-  el('theadP').innerHTML=`<tr><th class="grp" colspan="4"></th><th class="grp gv gsep" colspan="${NV}">DOCUMENTOS DO VEÍCULO</th><th class="grp gc gsep" colspan="${NC}">DOCUMENTOS DO CONDUTOR</th></tr>`+
-    '<tr><th>Cadastro</th><th>Placa / Condutor</th><th>Transportadora</th><th>Tipo / Cargo</th>'+
-    DV_.docs.map((d,j)=>`<th${j===0?' class="gsep"':''}>${esc(d)}</th>`).join('')+DC_.docs.map((d,j)=>`<th${j===0?' class="gsep"':''}>${esc(d)}</th>`).join('')+'</tr>';
+  const tsel=el('pTipo').value; if(tsel){el('pVer').value=tsel;el('pVer').disabled=true;} else el('pVer').disabled=false;
+  const ver=el('pVer').value||'v', DOCV=ver==='v'?DV_.docs:DC_.docs;
+  pRows=rows.filter(x=>x.t===ver).sort((a,b)=>a.cod.localeCompare(b.cod)||String(a.nm).localeCompare(b.nm));
+  el('theadP').innerHTML='<tr><th>'+(ver==='v'?'Placa':'Condutor')+'</th><th>Transportadora</th><th>'+(ver==='v'?'Tipo':'Cargo')+'</th>'+DOCV.map(d=>`<th>${esc(d)}</th>`).join('')+'</tr>';
   drawDocDetail();
 }
 let PCAR=[];
 function stTd(v,j){const g=j===0?' gsep':'';return v==null?`<td class="${g}"></td>`:`<td class="${STC[v]}${g}" style="font-weight:${v>0?700:400}">${STL[v]}</td>`;}
 function drawDocDetail(){const tb=el('tbodyP');tb.innerHTML='';
   pRows.slice(pPage*PP,pPage*PP+PP).forEach(x=>{const tr=document.createElement('tr');
-    const vd=x.t==='v'?x.st:[...Array(NV)].map(()=>null), cd=x.t==='c'?x.st:[...Array(NC)].map(()=>null);
-    tr.innerHTML=`<td>${x.t==='v'?'Veículo':'Condutor'}</td><td><b>${esc(x.nm)}</b></td><td>${esc(x.cod)}</td><td>${esc(x.sub)}</td>`+
-      vd.map(stTd).join('')+cd.map(stTd).join('');
+    tr.innerHTML=`<td><b>${esc(x.nm)}</b></td><td>${esc(x.cod)}</td><td>${esc(x.sub)}</td>`+x.st.map(v=>stTd(v,-1)).join('');
     tb.appendChild(tr);});
-  el('pCount').textContent=pRows.length.toLocaleString('pt-BR')+' linhas';
+  el('pCount').textContent=pRows.length.toLocaleString('pt-BR')+(el('pVer').value==='c'?' condutores':' veículos');
   const pages=Math.max(1,Math.ceil(pRows.length/PP));el('pInfo').textContent=`Página ${pPage+1} de ${pages}`;el('pPrev').disabled=pPage===0;el('pNext').disabled=(pPage+1)>=pages;}
 function plcCsvCar(){const h=['Transportadora','Veículos'].concat(DV_.docs.map(d=>d+' % OK'),['Condutores'],DC_.docs.map(d=>d+' % OK'));const L=[h.join(';')];
   const pc=x=>{const t=x[1]+x[2]+x[3];return t?(x[1]/t*100).toFixed(1).replace('.',','):''};
   PCAR.forEach(([c,o])=>L.push([c,o.v.size].concat(o.sv.map(pc),[o.c.size],o.sc.map(pc)).map(x=>'"'+String(x).replace(/"/g,'""')+'"').join(';')));
   dl(L.join('\n'),'documentos_por_transportadora.csv');}
-function plcCsvPlaca(){const h=['Cadastro','Placa / Condutor','Transportadora','Tipo / Cargo'].concat(DV_.docs,DC_.docs);const L=[h.join(';')];
-  pRows.forEach(x=>{const vd=x.t==='v'?x.st.map(v=>STL[v]):DV_.docs.map(()=>''),cd=x.t==='c'?x.st.map(v=>STL[v]):DC_.docs.map(()=>'');
-    L.push([x.t==='v'?'Veículo':'Condutor',x.nm,x.cod,x.sub].concat(vd,cd).map(v=>'"'+String(v==null?'':v).replace(/"/g,'""')+'"').join(';'));});
+function plcCsvPlaca(){const ver=el('pVer').value||'v';const h=[ver==='v'?'Placa':'Condutor','Transportadora',ver==='v'?'Tipo':'Cargo'].concat(ver==='v'?DV_.docs:DC_.docs);const L=[h.join(';')];
+  pRows.forEach(x=>{L.push([x.nm,x.cod,x.sub].concat(x.st.map(v=>STL[v])).map(v=>'"'+String(v==null?'':v).replace(/"/g,'""')+'"').join(';'));});
   dl(L.join('\n'),'documentos_detalhe.csv');}
 
 // ================= ABA 6 (COMBUSTÍVEL) =================
 const FU=D.fuel||{carriers:[],cats:['Diesel','Biometano','Elétrico','Sem informação'],dist:[0,0,0,0],total:0,flagSim:{},byCarrier:[],rows:[]};
 const FUCOL=['#64748b','#16a34a','#2563eb','#dc2626'];
-(function(){const s=el('fuCarrier');if(!s)return;opt(s,'','Todas');FU.carriers.map((c,i)=>[c,i]).sort((a,b)=>a[0].localeCompare(b[0])).forEach(([c,i])=>opt(s,i,c));
+const fuLbl=i=>{const c=FU.carriers[i]||'';const n=(FU.nomes||{})[c];return n&&n!==c?c+' · '+n:c;};
+(function(){const s=el('fuCarrier');if(!s)return;msel(s,FU.carriers.map((c,i)=>[String(i),c]).sort((a,b)=>a[1].localeCompare(b[1])));
   const sc=el('fuCat');opt(sc,'','Todos');FU.cats.forEach((c,i)=>opt(sc,i,c));})();
 let chFuel,chFuelSem,fuPage=0,fuRows=[];
 if(el('fuCarrier')){el('fuCarrier').addEventListener('change',()=>{fuPage=0;renderFuel()});el('fuCat').addEventListener('change',()=>{fuPage=0;renderFuelTables()});
@@ -1611,9 +1616,9 @@ if(el('fuCarrier')){el('fuCarrier').addEventListener('change',()=>{fuPage=0;rend
   el('fuReset').onclick=()=>{el('fuCarrier').value='';el('fuCat').value='';el('fuSearch').value='';fuPage=0;renderFuel()};
   el('fuPrev').onclick=()=>{if(fuPage>0){fuPage--;drawFuelDetail()}};el('fuNext').onclick=()=>{if((fuPage+1)*PP<fuRows.length){fuPage++;drawFuelDetail()}};
   el('fuCsvCar').onclick=fuelCsvCar; el('fuCsv').onclick=fuelCsvEquip;}
-function fuScope(){const ci=el('fuCarrier').value===''?-1:+el('fuCarrier').value,q=el('fuSearch').value.trim().toUpperCase();
+function fuScope(){const cs=msSet(el('fuCarrier'),true),q=el('fuSearch').value.trim().toUpperCase();
   const dist=[0,0,0,0],byCar={},seen=new Set();   // FU.rows tem 1 linha por (placa x transportadora); dist/total contam a placa 1x
-  FU.rows.forEach(r=>{if(ci>=0&&r[1]!==ci)return;if(q&&!((r[0]||'').toUpperCase().includes(q)||(FU.carriers[r[1]]||'').toUpperCase().includes(q)))return;
+  FU.rows.forEach(r=>{if(cs&&!cs.has(r[1]))return;if(q&&!((r[0]||'').toUpperCase().includes(q)||fuLbl(r[1]).toUpperCase().includes(q)))return;
     (byCar[r[1]]=byCar[r[1]]||[r[1],0,0,0,0])[1+r[3]]++;
     if(!seen.has(r[0])){seen.add(r[0]);dist[r[3]]++;}});
   return {dist,total:seen.size,byCarrier:Object.values(byCar)};}
@@ -1628,36 +1633,37 @@ function drawFuelDist(S){const dist=S?S.dist:FU.dist,t=(S?S.total:FU.total)||1;i
     options:{responsive:true,maintainAspectRatio:false,cutout:'55%',plugins:{legend:{position:'bottom',labels:{boxWidth:12}},
       datalabels:{display:(ctx)=>ctx.dataset.data[ctx.dataIndex]/t>=0.02,color:'#fff',font:{weight:'bold',size:11},formatter:(v)=>t>0?(v/t*100).toFixed(0)+'%':''}}}});}
 function drawFuelSem(S){const si=FU.cats.indexOf('Sem informação');const BC=S?S.byCarrier:FU.byCarrier;
-  const arr=BC.map(r=>[FU.carriers[r[0]],r[1+si]]).sort((a,b)=>b[1]-a[1]).slice(0,15);if(chFuelSem)chFuelSem.destroy();
+  const arr=BC.map(r=>[fuLbl(r[0]),r[1+si]]).filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]).slice(0,15);if(chFuelSem)chFuelSem.destroy();
   chFuelSem=new Chart(el('chFuelSem'),{type:'bar',data:{labels:arr.map(x=>x[0]),datasets:[{data:arr.map(x=>x[1]),backgroundColor:'#dc2626'}]},
     options:{indexAxis:'y',responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},
-      datalabels:{display:true,anchor:'end',align:'right',color:'#374151',font:{weight:'bold',size:10},formatter:(v)=>v}},scales:{x:{beginAtZero:true}}}});}
-function fuCarAgg(){const ci=el('fuCarrier').value===''?-1:+el('fuCarrier').value,q=el('fuSearch').value.trim().toUpperCase();
-  return FU.byCarrier.filter(r=>{if(ci>=0&&r[0]!==ci)return false;if(q&&!(FU.carriers[r[0]]||'').toUpperCase().includes(q))return false;return true;})
+      datalabels:{display:true,anchor:'end',align:'right',color:'#374151',font:{weight:'bold',size:10},formatter:(v)=>v}},scales:{x:{beginAtZero:true,grace:'10%'}}}});}
+function fuCarAgg(){const cs=msSet(el('fuCarrier'),true),q=el('fuSearch').value.trim().toUpperCase();
+  return FU.byCarrier.filter(r=>{if(cs&&!cs.has(r[0]))return false;if(q&&!fuLbl(r[0]).toUpperCase().includes(q))return false;return true;})
     .map(r=>[r[0],r[1]+r[2]+r[3]+r[4],r[1],r[2],r[3],r[4]]).sort((a,b)=>b[5]-a[5]);}
 function renderFuelTables(){
   const agg=fuCarAgg();const tb=el('tbodyFuCar');tb.innerHTML='';
   agg.forEach(r=>{const tr=document.createElement('tr');
-    tr.innerHTML=`<td>${esc(FU.carriers[r[0]])}</td><td>${r[1].toLocaleString('pt-BR')}</td><td>${r[2].toLocaleString('pt-BR')}</td><td>${r[3].toLocaleString('pt-BR')}</td><td>${r[4].toLocaleString('pt-BR')}</td><td class="${r[5]>0?'an2':''}">${r[5].toLocaleString('pt-BR')}</td>`;
+    tr.innerHTML=`<td>${esc(fuLbl(r[0]))}</td><td>${r[1].toLocaleString('pt-BR')}</td><td>${r[2].toLocaleString('pt-BR')}</td><td>${r[3].toLocaleString('pt-BR')}</td><td>${r[4].toLocaleString('pt-BR')}</td><td class="${r[5]>0?'an2':''}">${r[5].toLocaleString('pt-BR')}</td>`;
     tb.appendChild(tr);});
   el('fuCarCount').textContent=agg.length.toLocaleString('pt-BR')+' transportadoras';
-  const ci=el('fuCarrier').value===''?-1:+el('fuCarrier').value,cat=el('fuCat').value===''?-1:+el('fuCat').value,q=el('fuSearch').value.trim().toUpperCase();
-  fuRows=FU.rows.filter(r=>{if(ci>=0&&r[1]!==ci)return false;if(cat>=0&&r[3]!==cat)return false;
-    if(q&&!((r[0]||'').toUpperCase().includes(q)||(FU.carriers[r[1]]||'').toUpperCase().includes(q)))return false;return true;});
+  const cs=msSet(el('fuCarrier'),true),cat=el('fuCat').value===''?-1:+el('fuCat').value,q=el('fuSearch').value.trim().toUpperCase();
+  fuRows=FU.rows.filter(r=>{if(cs&&!cs.has(r[1]))return false;if(cat>=0&&r[3]!==cat)return false;
+    if(q&&!((r[0]||'').toUpperCase().includes(q)||fuLbl(r[1]).toUpperCase().includes(q)))return false;return true;})
+    .sort((a,b)=>fuLbl(a[1]).localeCompare(fuLbl(b[1]))||String(a[0]).localeCompare(b[0]));
   drawFuelDetail();
 }
 function drawFuelDetail(){const tb=el('tbodyFu');tb.innerHTML='';
   fuRows.slice(fuPage*PP,fuPage*PP+PP).forEach(r=>{const tr=document.createElement('tr');
     const cl=r[3]===3?'an2':(r[3]===0?'':'an1');
-    tr.innerHTML=`<td>${esc(r[0])}</td><td>${esc(FU.carriers[r[1]])}</td><td>${esc(r[2])}</td><td class="${cl}">${esc(FU.cats[r[3]])}</td>`;
+    tr.innerHTML=`<td>${esc(r[0])}</td><td>${esc(fuLbl(r[1]))}</td><td>${esc(r[2])}</td><td class="${cl}">${esc(FU.cats[r[3]])}</td>`;
     tb.appendChild(tr);});
   el('fuCount').textContent=fuRows.length.toLocaleString('pt-BR')+' equipamentos';
   const pages=Math.max(1,Math.ceil(fuRows.length/PP));el('fuInfo').textContent=`Página ${fuPage+1} de ${pages}`;el('fuPrev').disabled=fuPage===0;el('fuNext').disabled=(fuPage+1)>=pages;}
 function fuelCsvCar(){const agg=fuCarAgg();const h=['Transportadora','Total','Diesel','Biometano','Eletrico','Sem informacao'];const L=[h.join(';')];
-  agg.forEach(r=>L.push([FU.carriers[r[0]],r[1],r[2],r[3],r[4],r[5]].map(x=>'"'+String(x).replace(/"/g,'""')+'"').join(';')));
+  agg.forEach(r=>L.push([fuLbl(r[0]),r[1],r[2],r[3],r[4],r[5]].map(x=>'"'+String(x).replace(/"/g,'""')+'"').join(';')));
   dl(L.join('\n'),'combustivel_por_transportadora.csv');}
 function fuelCsvEquip(){const h=['Placa','Transportadora','Tipo equipamento','Combustivel'];const L=[h.join(';')];
-  fuRows.forEach(r=>L.push([r[0],FU.carriers[r[1]],r[2],FU.cats[r[3]]].map(x=>'"'+String(x==null?'':x).replace(/"/g,'""')+'"').join(';')));
+  fuRows.forEach(r=>L.push([r[0],fuLbl(r[1]),r[2],FU.cats[r[3]]].map(x=>'"'+String(x==null?'':x).replace(/"/g,'""')+'"').join(';')));
   dl(L.join('\n'),'combustivel_por_equipamento.csv');}
 
 // ================= ABA PLACAS ATIVAS (FATURÁVEIS) =================
@@ -1776,7 +1782,7 @@ let dvPage=0,dvRows=[],chDvTr,chDvCk;
 (function(){if(!el('dvWeek'))return;
   opt(el('dvWeek'),'','Todas');[...new Set(DV.rows.map(r=>r[3]))].sort().forEach(w=>opt(el('dvWeek'),w,w));
   opt(el('dvMonth'),'','Todos');[...new Set(DV.rows.map(r=>r[4]).filter(Boolean))].forEach(m=>opt(el('dvMonth'),m,m));
-  opt(el('dvCarrier'),'','Todas');[...new Set(DV.rows.map(r=>r[1]))].sort().forEach(c=>opt(el('dvCarrier'),c,dvNome(c)));
+  msel(el('dvCarrier'),[...new Set(DV.rows.map(r=>r[1]))].sort().map(c=>[c,c]));
   ['dvCat','dvWeek','dvMonth','dvCarrier','dvFonte'].forEach(i=>el(i).addEventListener('change',()=>{dvPage=0;renderDiv()}));
   el('dvSearch').addEventListener('input',()=>{dvPage=0;drawDvTable()});
   el('dvReset').onclick=()=>{el('dvCat').value='1';['dvWeek','dvMonth','dvCarrier','dvFonte','dvSearch'].forEach(i=>el(i).value='');dvPage=0;renderDiv()};
@@ -1784,8 +1790,8 @@ let dvPage=0,dvRows=[],chDvTr,chDvCk;
   el('dvCsv').onclick=()=>{const h=['VRID','Data da viagem','Semana','Transportadora da viagem','Transportadora no checklist','Sigla(s) no checklist','Fonte','Texto digitado pelo motorista','Cadastro do veículo','Placa','Casamento','Data do checklist','Horas antes','Status','Motorista','Situação'];
     const L=[h.join(';')];dvRows.forEach(r=>L.push([r[0],r[2],r[3],dvNome(r[1]),r[10],r[11],r[12]==='texto'?'Texto do motorista':'Cadastro',r[13],r[14],r[5],r[7],r[8],r[9],DV_ST[r[6]]||'',r[15],r[16]===1?'Divergente':'Não comparável']
       .map(x=>'"'+String(x==null?'':x).replace(/"/g,'""')+'"').join(';')));dl(L.join('\n'),'divergencias_transportadora.csv');};})();
-function dvBase(){const cat=el('dvCat').value,w=el('dvWeek').value,m=el('dvMonth').value,c=el('dvCarrier').value,f=el('dvFonte').value;
-  return DV.rows.filter(r=>(!cat||String(r[16])===cat)&&(!w||r[3]===w)&&(!m||r[4]===m)&&(!c||r[1]===c)&&(!f||r[12]===f));}
+function dvBase(){const cat=el('dvCat').value,w=el('dvWeek').value,m=el('dvMonth').value,cs=msSet(el('dvCarrier')),f=el('dvFonte').value;
+  return DV.rows.filter(r=>(!cat||String(r[16])===cat)&&(!w||r[3]===w)&&(!m||r[4]===m)&&(!cs||cs.has(r[1]))&&(!f||r[12]===f));}
 function dvBar(id,cw,old,pairs,color){if(old)old.destroy();const a=pairs.slice(0,15);el(cw).style.height=Math.max(200,a.length*26+60)+'px';
   return new Chart(el(id),{type:'bar',data:{labels:a.map(x=>x[0]),datasets:[{label:'Viagens',data:a.map(x=>x[1]),backgroundColor:color}]},
     options:{indexAxis:'y',responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},
@@ -1797,8 +1803,6 @@ function renderDiv(){
   kpiCard(K,'r','Divergentes',DV.divergentes.toLocaleString('pt-BR'),pctOf(DV.divergentes,comp)+' das comparáveis');
   kpiCard(K,'a','Não comparáveis',DV.naoComp.toLocaleString('pt-BR'),'viagem ou checklist sem sigla no de-para');
   const B=dvBase(),cnt=(f)=>{const o={};B.forEach(r=>{const k=f(r);o[k]=(o[k]||0)+1});return Object.entries(o).sort((a,b)=>b[1]-a[1])};
-  chDvTr=dvBar('chDvTr','cwDvTr',chDvTr,cnt(r=>dvNome(r[1])),'#232F3E');
-  chDvCk=dvBar('chDvCk','cwDvCk',chDvCk,cnt(r=>r[10]||'(sem transportadora)'),'#dc2626');
   drawDvTable();
 }
 function drawDvTable(){const q=el('dvSearch').value.trim().toUpperCase();
