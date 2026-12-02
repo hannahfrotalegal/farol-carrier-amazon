@@ -25,6 +25,28 @@
   .filters .f{display:flex;flex-direction:column;gap:4px}
   .filters label{font-size:11px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.03em}
   select,input[type=text],input[type=date]{padding:8px 10px;border:1px solid var(--line);border-radius:8px;font-size:13px;background:#fff;min-width:140px;max-width:230px}
+  .ms{position:relative;min-width:170px;max-width:260px}
+  .ms-btn{width:100%;text-align:left;padding:8px 28px 8px 10px;border:1px solid var(--line);border-radius:8px;font-size:13px;background:#fff;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;position:relative;color:var(--ink);font-family:inherit}
+  .ms-btn:after{content:'▾';position:absolute;right:10px;top:50%;transform:translateY(-50%);color:var(--muted);font-size:11px}
+  .ms-btn.on{border-color:var(--orange);background:#fff8ec;font-weight:600}
+  .ms-pop{display:none;position:absolute;z-index:60;top:calc(100% + 4px);left:0;min-width:230px;background:#fff;border:1px solid var(--line);border-radius:10px;box-shadow:0 10px 28px rgba(15,23,42,.16);padding:8px}
+  .ms.open .ms-pop{display:block}
+  .ms-q{width:100%;max-width:none!important;min-width:0!important;margin-bottom:6px}
+  .ms-act{display:flex;justify-content:space-between;padding:2px 4px 6px;border-bottom:1px solid var(--line);margin-bottom:4px}
+  .ms-act a{font-size:12px;color:var(--blue);cursor:pointer;font-weight:600}
+  .ms-list{max-height:280px;overflow:auto}
+  .ms-it{display:flex;align-items:center;gap:8px;padding:5px 6px;border-radius:6px;font-size:13px!important;font-weight:500!important;color:var(--ink)!important;text-transform:none!important;letter-spacing:0!important;cursor:pointer}
+  .ms-it:hover{background:#f1f5f9}
+  .ms-it input{margin:0;accent-color:var(--navy)}
+  .cad-ok{display:inline-block;padding:2px 8px;border-radius:999px;background:#ecfdf5;color:#15803d;font-size:11.5px;font-weight:600;white-space:nowrap}
+  .cad-no{display:inline-block;padding:2px 8px;border-radius:999px;background:#fee2e2;color:#b91c1c;font-size:11.5px;font-weight:700;white-space:nowrap}
+  tr.row-sc td{background:#fef2f2}
+  tr.row-sc td:first-child{box-shadow:inset 3px 0 0 #dc2626}
+  .dv-rv{color:#b45309}
+  .gsep{border-left:2px solid #cbd5e1!important}
+  th.grp{text-align:center;font-size:11px;letter-spacing:.04em;padding:6px 8px;border-bottom:1px solid var(--line)}
+  th.grp.gv{background:#eff6ff;color:#1e40af}
+  th.grp.gc{background:#f5f3ff;color:#5b21b6}
   .btn{padding:8px 14px;border:none;border-radius:8px;background:var(--navy);color:#fff;font-size:13px;font-weight:600;cursor:pointer}
   .btn.ghost{background:#fff;color:var(--navy);border:1px solid var(--line)}
   .btn:hover{opacity:.9}
@@ -167,6 +189,10 @@
   .ac-act button.dang{color:var(--red);border-color:#fecaca}
   .ac-act button.dang.conf{background:var(--red);color:#fff}
   .ac-msg{font-size:12.5px;margin-top:6px;min-height:18px}
+  .pw-mask{position:fixed;inset:0;background:rgba(15,23,42,.55);z-index:4000;display:none;align-items:center;justify-content:center}
+  .pw-box{background:#fff;border-radius:14px;padding:22px;width:min(380px,92vw);box-shadow:0 20px 50px rgba(0,0,0,.3)}
+  .pw-box h3{margin:0 0 4px}.pw-box .sub{font-size:12.5px;color:var(--muted);margin-bottom:12px}
+  .ac-hint{font-size:11.5px;color:var(--muted);margin-top:4px}
   .ac-msg.err{color:var(--red)}.ac-msg.ok{color:var(--green)}
   .ac-miss{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
   .lg-hint{font-size:11.5px;color:#92400e;background:#fffbeb;border:1px dashed #f59e0b;border-radius:9px;padding:9px 11px;line-height:1.5}
@@ -234,6 +260,7 @@
   <div class="userbar" id="userbar">
     <div class="ub-as" id="ubAsBox" style="display:none"><label for="ubAs">Visualizar como</label><select id="ubAs"></select></div>
     <div class="ub-chip"><div class="ub-av" id="ubAv"></div><div><div class="ub-nm" id="ubNm"></div><div class="ub-rl" id="ubRl"></div></div></div>
+    <button class="ub-btn" id="ubPass">Trocar senha</button>
     <button class="ub-btn" id="ubOut">Sair</button>
   </div>
 </header>
@@ -332,17 +359,17 @@
 
 <!-- ============ ABA 3: ANOMALIAS ============ -->
 <div class="wrap view" id="view-anom">
-  <div class="note">Analisa as <b>anomalias</b> (itens reprovados = <b>NOK</b>). Uma inspeção é NOK quando pelo menos um item do checklist foi respondido como "Não". Use a <b>Origem</b> para alternar entre <b>Pré-uso</b> (checklist pré-viagem do motorista) e <b>Auditoria</b> (inspeções de segurança do Miguel) — cada origem tem seu próprio checklist, então KPIs, gráficos e tabela são recalculados por completo ao trocar.</div>
   <div class="filters">
-    <div class="f"><label>Origem</label><select id="aOrigem"><option value="preuso">Pré-uso (checklist)</option><option value="aud">Auditoria (Miguel)</option></select></div>
+    <div class="f"><label>Origem</label><select id="aOrigem"></select></div>
     <div class="f"><label>Semana</label><select id="aWeek"></select></div>
     <div class="f"><label>Mês</label><select id="aMonth"></select></div>
     <div class="f"><label>Transportadora</label><select id="aCarrier"></select></div>
     <div class="f"><label>Tipo de veículo</label><select id="aTipo"></select></div>
-    <div class="f"><label>Buscar</label><input type="text" id="aSearch" placeholder="placa / transportadora / item"></div>
+    <div class="f"><label>Buscar</label><input type="text" id="aSearch" placeholder="placa / item / VRID"></div>
     <button class="btn ghost" id="aReset">Limpar</button>
     <button class="btn" id="aCsv">Baixar CSV</button>
   </div>
+  <div class="note">Analisa as <b>anomalias</b> (itens reprovados = <b>NOK</b>). Uma inspeção é NOK quando pelo menos um item do checklist foi respondido como "Não". Na <b>Origem</b>, marque <b>Pré-uso</b> (checklist do motorista), <b>Auditoria</b> (inspeções do Miguel) ou as duas. <b>Transportadora</b> = a da viagem, indicada por quem fez o checklist: no pré-uso, a "Transportadora Responsável pela Viagem" escrita pelo motorista (pelo de-para; quando o de-para é "?" ou o campo está vazio, vale a 1ª transportadora do cadastro); na auditoria, a informada pelo Miguel.</div>
   <div class="kpis" id="kpis3"></div>
   <div class="grid two">
     <div class="panel"><h3>Inspeções OK × NOK</h3><div class="cw"><canvas id="chOkNok"></canvas></div></div>
@@ -364,7 +391,7 @@
     <div class="tableTop"><h3 style="margin:0">Detalhe das inspeções com anomalia</h3><div class="tag" id="tblCount3"></div></div>
     <div style="overflow-x:auto"><table>
       <thead><tr>
-        <th>Identificador</th><th>Tipo equip.</th><th>Transportadora</th><th>Usuário</th>
+        <th>Origem</th><th>Identificador</th><th>Tipo equip.</th><th>Transportadora</th><th>Usuário</th>
         <th>Data checklist</th><th>Placa carreta</th><th>VRID</th><th>Itens reprovados (NOK)</th>
       </tr></thead><tbody id="tbody3"></tbody>
     </table></div>
@@ -374,19 +401,24 @@
 
 <!-- ============ ABA: AUDITORIA ============ -->
 <div class="wrap view" id="view-aud">
-  <div class="note"><b>Inspeção de Segurança</b> — só as inspeções do <b>Miguel</b> (Miguel de Sousa Cardoso); as de outros usuários não entram em nenhum indicador. Mesma placa inspecionada mais de uma vez no mesmo dia = vale a <b>mais recente</b>. Transportadora = observação de "Transportadora da Viagem no Cadastro do Motorista?" (pelo de-para); sem observação, vale o cadastro. <b>Situação</b> = "Equipamento Aprovado para Operação?" (S = Aprovada, N = Reprovada).</div>
+  <div class="filters">
+    <div class="f"><label>De (data)</label><input type="date" id="auFrom"></div>
+    <div class="f"><label>Até (data)</label><input type="date" id="auTo"></div>
+    <div class="f"><label>Semana</label><select id="auWeek"></select></div>
+    <div class="f"><label>Mês</label><select id="auMonth"></select></div>
+    <div class="f"><label>Placa ou VRID</label><input type="text" id="auSearch" placeholder="placa ou VRID"></div>
+    <div class="f"><label>Transportadora</label><select id="auCarrier"></select></div>
+    <div class="f"><label>Operação (site)</label><select id="auSite" disabled title="Regra do site ainda não definida — filtro preparado"></select></div>
+    <div class="f"><label>Situação</label><select id="auSit"></select></div>
+    <div class="f"><label>Cadastro</label><select id="auCad"></select></div>
+    <button class="btn ghost" id="auReset">Limpar</button>
+    <button class="btn" id="auCsv">Baixar CSV</button>
+  </div>
+  <div class="note"><b>Inspeção de Segurança</b> — só as inspeções do <b>Miguel</b> (Miguel de Sousa Cardoso); as de outros usuários não entram em nenhum indicador. Mesma placa inspecionada mais de uma vez no mesmo dia = vale a <b>mais recente</b>. Transportadora = a informada pelo Miguel no checklist (observação de "Transportadora da Viagem no Cadastro do Motorista?" ou, se ele usou o outro campo, de "Veículo Ativo no Sistema?"); antes de 01/11/2026, sem essa informação, vale a 1ª transportadora do cadastro. <b>Situação</b> = "Equipamento Aprovado para Operação?" (S = Aprovada, N = Reprovada). <b>Não cadastrado</b> = a placa ainda não está na base de equipamentos do Frota Legal (se for cadastrada depois da inspeção, passa a aparecer como cadastrada). Nas inspeções feitas com a placa teste ASDFG, a placa real vem da observação de "Veículo Ativo no Sistema?". Os filtros acima valem para a página inteira.</div>
   <div class="kpis" id="kpisA"></div>
   <div class="grid two">
     <div class="panel"><h3>Placas por cobertura de inspeção</h3><div class="cw"><canvas id="chCov"></canvas></div></div>
     <div class="panel"><h3>Top 15 transportadoras — placas com pré-viagem × auditor</h3><div class="cw" style="height:360px"><canvas id="chCovCar"></canvas></div></div>
-  </div>
-  <div class="panel" id="scPanel" style="margin-bottom:18px;border:1px solid #fca5a5;background:#fef2f2">
-    <div class="tableTop"><h3 style="margin:0">🚩 Veículos sem cadastro / cadastro errado (placa teste ASDFG)</h3><div class="tag" id="scCount"></div></div>
-    <div class="note" style="margin:6px 0 10px">A placa teste <b>ASDFG</b> é usada quando o veículo <b>não está cadastrado</b> ou está <b>cadastrado errado</b>. A placa real vem da observação de "Veículo Ativo no Sistema?" (formato <i>Placa: XXX0X00</i>; senão, das demais observações); o tipo vem do checklist. Sem placa escrita, aparece <b>não identificada (ASDFG)</b> — a inspeção continua contando. A observação original vai ao lado, para conferência.</div>
-    <div style="overflow-x:auto"><table>
-      <thead><tr><th>Data</th><th>Auditor</th><th>Tipo</th><th>Placa real</th><th>Transportadora</th><th>Situação</th><th>Motivo da reprovação</th><th>Observação (Veículo Ativo no Sistema?)</th></tr></thead>
-      <tbody id="scBody"></tbody>
-    </table></div>
   </div>
   <div class="panel" style="margin-bottom:18px">
     <div class="tableTop"><h3 style="margin:0">Auditorias realizadas por dia</h3><div class="tag" id="mgCount"></div></div>
@@ -402,19 +434,12 @@
       <div class="f"><label>Até (data)</label><input type="date" id="mgTo"></div>
     </div>
     <div class="cw" id="cwMg" style="height:300px"><canvas id="chMg"></canvas></div>
-    <div class="note" style="margin:6px 0 0">Contagem diária de inspeções de auditoria feitas pelo <b>Miguel</b> (Miguel de Sousa Cardoso). Use o <b>Período</b> (padrão: últimos 10 dias) ou informe <b>De/Até</b> para ver outras datas.</div>
-  </div>
-  <div class="filters">
-    <div class="f"><label>Transportadora</label><select id="auCarrier"></select></div>
-    <div class="f"><label>Mês</label><select id="auMonth"></select></div>
-    <div class="f"><label>Buscar</label><input type="text" id="auSearch" placeholder="placa / transportadora / auditor"></div>
-    <button class="btn ghost" id="auReset">Limpar</button>
-    <button class="btn" id="auCsv">Baixar CSV</button>
+    <div class="note" style="margin:6px 0 0">Contagem diária de inspeções de auditoria (já com os filtros do topo). Use o <b>Período</b> (padrão: últimos 10 dias) ou informe <b>De/Até</b> para ver outras datas.</div>
   </div>
   <div class="panel">
     <div class="tableTop"><h3 style="margin:0">Detalhe das inspeções de auditor</h3><div class="tag" id="auCount"></div></div>
     <div style="overflow-x:auto"><table>
-      <thead><tr><th>Placa</th><th>Tipo</th><th>Transportadora</th><th>Inspetor</th><th>Data</th><th>Situação</th><th>Motivo da reprovação</th></tr></thead>
+      <thead><tr><th>Placa</th><th>Cadastro</th><th>Tipo</th><th>Transportadora</th><th>Data</th><th>Situação</th><th>Motivo da reprovação</th></tr></thead>
       <tbody id="tbodyAu"></tbody>
     </table></div>
     <div class="pager"><button id="auPrev">◀ Anterior</button><span id="auInfo"></span><button id="auNext">Próxima ▶</button></div>
@@ -456,29 +481,30 @@
 
 <!-- ============ ABA: DOCUMENTOS ============ -->
 <div class="wrap view" id="view-doc">
-  <div class="note"><b>Documentos incluídos</b> por transportador (situação "OK" = documento em dia / depositado). Fonte: Prontuário de Equipamentos (Frota Legal).</div>
-  <div class="kpis" id="kpisD"></div>
-  <div class="panel" style="margin-bottom:18px">
-    <h3>Documentos — placas com situação "OK" (em dia) × pendentes, por tipo de documento</h3>
-    <div class="cw"><canvas id="chDoc"></canvas></div>
-  </div>
   <div class="filters">
     <div class="f"><label>Transportadora</label><select id="pCarrier"></select></div>
-    <div class="f"><label>Buscar</label><input type="text" id="pSearch" placeholder="placa / transportadora"></div>
+    <div class="f"><label>Cadastro</label><select id="pTipo"><option value="">Veículos e condutores</option><option value="v">Só veículos</option><option value="c">Só condutores</option></select></div>
+    <div class="f"><label>Situação dos documentos</label><select id="pSit"><option value="">Todas</option><option value="ok">Todos os documentos OK</option><option value="pend">Com RV ou NOK</option></select></div>
+    <div class="f"><label>Buscar</label><input type="text" id="pSearch" placeholder="placa ou nome do condutor"></div>
     <button class="btn ghost" id="pReset">Limpar</button>
     <button class="btn" id="pCsvCar">Baixar CSV (transportadora)</button>
-    <button class="btn" id="pCsv">Baixar CSV (placa)</button>
+    <button class="btn" id="pCsv">Baixar CSV (detalhe)</button>
+  </div>
+  <div class="note"><b>Documentos cobrados</b> no Frota Legal (Prontuário de Equipamentos e Prontuário de Condutores do dia; só entram os documentos que estão sendo cobrados). Situação: <b style="color:#15803d">OK</b> = em dia · <b style="color:#b45309">RV</b> = reprovado · <b style="color:#b91c1c">NOK</b> = pendente (NOK, NO e PV). Documento "N/A" não é cobrado daquele veículo/condutor e fica fora dos percentuais. Os filtros acima valem para a página inteira.</div>
+  <div class="kpis" id="kpisD"></div>
+  <div class="grid two" style="grid-template-columns:1fr 1fr">
+    <div class="panel"><h3>Documentos de veículos</h3><div class="cw" id="cwDocV" style="height:300px"><canvas id="chDocV"></canvas></div></div>
+    <div class="panel"><h3>Documentos de condutores</h3><div class="cw" id="cwDocC" style="height:300px"><canvas id="chDocC"></canvas></div></div>
   </div>
   <div class="panel" style="margin-bottom:18px">
-    <div class="tableTop"><h3 style="margin:0">Documentos por transportadora</h3><div class="tag" id="pCarCount"></div></div>
+    <div class="tableTop"><h3 style="margin:0">Documentos por transportadora — % OK</h3><div class="tag" id="pCarCount"></div></div>
+    <div class="note" style="margin:6px 0 8px;font-size:11.5px">Percentual de documentos OK sobre os cobrados. Passe o mouse sobre o percentual para ver os números (OK, RV e NOK).</div>
     <div style="overflow-x:auto"><table><thead id="theadPCar"></thead><tbody id="tbodyPCar"></tbody></table></div>
   </div>
   <div class="panel">
-    <div class="tableTop"><h3 style="margin:0">Detalhe por placa (documentos + inspeções)</h3><div class="tag" id="pCount"></div></div>
-    <div style="overflow-x:auto"><table>
-      <thead><tr><th>Placa</th><th>Transportadora</th><th>Tipo</th><th>CRLV</th><th>CRV</th><th>Cód. Op.</th><th>Nota Fiscal</th><th>Preventiva</th><th>Insp. Segurança</th><th>Pré Uso</th></tr></thead>
-      <tbody id="tbodyP"></tbody>
-    </table></div>
+    <div class="tableTop"><h3 style="margin:0">Detalhe por veículo e condutor</h3><div class="tag" id="pCount"></div></div>
+    <div style="margin:4px 0 8px;font-size:11px;color:var(--muted)">Cada linha tem uma única transportadora. Veículo ou condutor cadastrado em mais de uma transportadora aparece uma vez para cada uma e entra na contagem de todas elas.</div>
+    <div style="overflow-x:auto"><table><thead id="theadP"></thead><tbody id="tbodyP"></tbody></table></div>
     <div class="pager"><button id="pPrev">◀ Anterior</button><span id="pInfo"></span><button id="pNext">Próxima ▶</button></div>
   </div>
 </div>
@@ -518,16 +544,27 @@
 </div>
 
 <!-- ============ ABA: ACESSOS (só admin) ============ -->
+<div class="pw-mask" id="pwMask"><div class="pw-box">
+  <h3>Trocar minha senha</h3><div class="sub">Use pelo menos 6 caracteres.</div>
+  <div class="lg-f"><label for="pwAtual">Senha atual</label><input id="pwAtual" type="password" autocomplete="current-password"></div>
+  <div class="lg-f"><label for="pwNova">Nova senha</label><input id="pwNova" type="password" autocomplete="new-password"></div>
+  <div class="lg-f"><label for="pwNova2">Repita a nova senha</label><input id="pwNova2" type="password" autocomplete="new-password"></div>
+  <div class="ac-row"><button class="btn" id="pwOk">Salvar nova senha</button><button class="btn ghost" id="pwCancel">Cancelar</button></div>
+  <div class="ac-msg" id="pwMsg"></div>
+</div></div>
 <div class="wrap view" id="view-usuarios">
-  <div class="note"><b>Dar acesso a alguém = 2 passos.</b> (1) No Firebase: <b>Authentication › Usuários › Adicionar usuário</b> (e-mail e senha).
-    (2) Aqui: cadastrar o mesmo e-mail com o perfil e a(s) sigla(s). O painel aplica o filtro sozinho pelo e-mail — e o filtro vale no <b>servidor</b> (regras do banco), não no navegador.
-    Usuário com duas siglas escolhe a transportadora num seletor no topo (a visão somada das duas entra numa publicação futura, se pedida). Desativar corta o acesso no próximo login. <b>Perfis:</b> <b>Transportadora</b> = 1 transportadora · <b>Amazon</b> = uma, várias ou todas (sem Acessos e Publicar) · <b>Admin Demarco</b> = tudo.</div>
+  <div class="note"><b>Dar acesso a alguém:</b> preencha o e-mail, o nome, a <b>senha inicial</b>, o perfil e a(s) transportadora(s) e clique em <b>Salvar</b> — o painel cria o login sozinho (não precisa entrar no Firebase).
+    Passe a senha inicial para a pessoa por um canal seguro; ela troca depois em <b>Trocar senha</b> (no topo do painel) ou em <b>Esqueci minha senha</b> (na tela de login). O botão <b>Redefinir senha</b> manda para a pessoa um e-mail para criar uma nova senha.
+    O filtro de dados vale no <b>servidor</b> (regras do banco), não no navegador. Desativar ou remover corta o acesso na hora. <b>Perfis:</b> <b>Transportadora</b> = 1 transportadora · <b>Amazon</b> = uma, várias ou todas (sem Acessos e Publicar) · <b>Admin Demarco</b> = tudo.</div>
   <div class="kpis" id="acKpis"></div>
   <div class="ac-grid">
     <div class="panel ac-form">
       <h3 id="acFormTit">Adicionar usuário</h3>
       <div class="lg-f"><label for="acMail">E-mail de login</label><input id="acMail" type="email" placeholder="nome@transportadora.com.br"></div>
       <div class="lg-f"><label for="acNome">Nome / área</label><input id="acNome" type="text" placeholder="ex.: Segurança — Losung"></div>
+      <div class="lg-f" id="acSenhaBox"><label for="acSenha">Senha inicial</label><input id="acSenha" type="password" autocomplete="new-password" placeholder="mínimo 6 caracteres">
+        <label style="display:flex;gap:6px;align-items:center;text-transform:none;letter-spacing:0;font-size:12px;color:var(--muted);margin-top:4px"><input type="checkbox" id="acSenhaVer" style="width:auto"> mostrar senha</label>
+        <div class="ac-hint">Cria o login da pessoa. Se o e-mail já tiver login, a senha dele é mantida.</div></div>
       <div class="lg-f"><label for="acPerfil">Perfil</label><select id="acPerfil"><option value="transportadora">Transportadora — vê só os dados de 1 transportadora</option><option value="amazon">Amazon — vê as transportadoras escolhidas (sem Acessos e Publicar)</option><option value="admin">Admin Demarco — vê tudo + Acessos + Publicar</option></select></div>
       <div class="lg-f" id="acSigBox"><label id="acSigLbl">Transportadora</label>
         <div class="ac-row" id="acSigBtns" style="display:none;margin-bottom:6px"><button class="btn" id="acTodas" type="button">Selecionar todas</button><button class="btn ghost" id="acNenhuma" type="button">Limpar seleção</button></div>
@@ -604,9 +641,82 @@
   function carregando(on,txt){let o=$('ldOv');if(!o){o=document.createElement('div');o.id='ldOv';o.style.cssText='position:fixed;inset:0;background:rgba(15,23,42,.45);z-index:2000;display:none;align-items:center;justify-content:center;color:#fff;font:700 15px system-ui';document.body.appendChild(o);}o.textContent=txt||'Carregando dados…';o.style.display=on?'flex':'none';}
 
   // ---------------- motor do painel (mesmo do protótipo) ----------------
+  // Junta pacotes de várias transportadoras no navegador (igual ao Dash do Grupo Vyas: cada transportadora fica
+  // separada no banco; o usuário baixa só as dele e o painel soma). Vale para qualquer combinação de siglas.
+  // Registros que pertencem a mais de uma transportadora (ex.: placa cadastrada em duas) entram 1 vez.
+  function juntarPacotes(P){
+    if(P.length===1) return P[0];
+    const ord=(a,b)=>a<b?-1:a>b?1:0;
+    const MES={jan:1,fev:2,mar:3,abr:4,mai:5,jun:6,jul:7,ago:8,set:9,out:10,nov:11,dez:12};
+    const mk=m=>{const [a,b]=String(m).split('/');return (+b||0)*100+(MES[String(a).slice(0,3).toLowerCase()]||0)};
+    const uni=(arrs,sort)=>{const u=[...new Set([].concat(...arrs))];return sort?u.sort(sort):u;};
+    const idx=lst=>new Map(lst.map((c,i)=>[c,i]));
+    const D=Object.assign({},P[0]);
+    // ---------- Pré-Viagem (viagens: 1 dona por VRID) ----------
+    {const carriers=uni(P.map(p=>p.carriers),ord), weeks=uni(P.map(p=>p.weeks),ord), months=uni(P.map(p=>p.months),(a,b)=>mk(a)-mk(b));
+     const ci=idx(carriers),wi=idx(weeks),mi=idx(months),vis=new Set(),rows=[],CK=['aderente','fora_prazo','sem_inspecao','sem_data'],cat={aderente:0,fora_prazo:0,sem_inspecao:0,sem_data:0};
+     P.forEach(p=>p.rows.forEach(r=>{if(vis.has(r[0]))return;vis.add(r[0]);const n=r.slice();
+       n[1]=ci.get(p.carriers[r[1]]);n[2]=wi.get(p.weeks[r[2]]);n[3]=r[3]>=0?mi.get(p.months[r[3]]):-1;rows.push(n);cat[CK[r[6]]]++;}));
+     Object.assign(D,{rows,carriers,weeks,months,cat,total:rows.length});}
+    // ---------- códigos (nome -> código) ----------
+    D.codigos=Object.assign({},...P.map(p=>p.codigos||{}));
+    // ---------- Auditoria + pré-uso (bases) ----------
+    {const aud=[],va=new Set();P.forEach(p=>((p.bases&&p.bases.auditor&&p.bases.auditor.rows)||[]).forEach(r=>{const k=r[0]+'|'+r[4];if(va.has(k))return;va.add(k);aud.push(r);}));
+     const pc=uni(P.map(p=>(p.bases&&p.bases.preuso&&p.bases.preuso.carriers)||[])),pci=idx(pc),pt=uni(P.map(p=>(p.bases&&p.bases.preuso&&p.bases.preuso.tipos)||[])),pti=idx(pt);
+     const pre=[],vp=new Set();P.forEach(p=>{const b=(p.bases&&p.bases.preuso)||{rows:[],carriers:[],tipos:[]};
+       b.rows.forEach(r=>{const k=[r[0],r[4],b.tipos[r[1]],r[3],r[5],r[6],r[7]].join('|');if(vp.has(k))return;vp.add(k);const n=r.slice();n[1]=pti.get(b.tipos[r[1]]);n[2]=pci.get(b.carriers[r[2]]);pre.push(n);});});
+     D.bases=Object.assign({},P[0].bases||{},{auditor:{rows:aud},preuso:{carriers:pc,tipos:pt,rows:pre}});}
+    // ---------- Documentos (1 linha por transportadora: as linhas de cada pacote já são da sua sigla) ----------
+    if(P[0].docs){const dv=[],dc=[],vv=new Set(),vc=new Set();
+      P.forEach(p=>{(p.docs.veic.rows||[]).forEach(r=>{const k=r[0]+'|'+r[1];if(vv.has(k))return;vv.add(k);dv.push(r)});
+                    (p.docs.cond.rows||[]).forEach(r=>{const k=r[3]+'|'+r[1];if(vc.has(k))return;vc.add(k);dc.push(r)});});
+      D.docs={veic:Object.assign({},P[0].docs.veic,{rows:dv}),cond:Object.assign({},P[0].docs.cond,{rows:dc})};}
+    // ---------- Anomalias (cada inspeção tem 1 transportadora só -> pacotes não se repetem) ----------
+    if(P[0].anom){const L=k=>uni(P.map(p=>p.anom[k]||[]));
+      const car=L('carriers'),tip=L('tipos'),its=L('items'),wks=uni(P.map(p=>p.anom.weeks),ord),mos=uni(P.map(p=>p.anom.months),(a,b)=>mk(a)-mk(b));
+      const ci=idx(car),ti=idx(tip),ii=idx(its),wi=idx(wks),mi=idx(mos),grp={};
+      P.forEach(p=>p.anom.items.forEach((nm,j)=>{if(!(nm in grp))grp[nm]=p.anom.item_groups[j]}));
+      const agg=[],nok=[];
+      P.forEach(p=>{const a=p.anom;
+        a.agg.forEach(r=>agg.push([r[0],ci.get(a.carriers[r[1]]),mi.get(a.months[r[2]]),ti.get(a.tipos[r[3]]),wi.get(a.weeks[r[4]]),r[5]]));
+        a.nokRows.forEach(r=>{const n=r.slice();n[2]=ti.get(a.tipos[r[2]]);n[3]=ci.get(a.carriers[r[3]]);n[8]=mi.get(a.months[r[8]]);n[9]=wi.get(a.weeks[r[9]]);
+          n[10]=r[10].map(k=>ii.get(a.items[k]));nok.push(n);});});
+      D.anom=Object.assign({},P[0].anom,{carriers:car,tipos:tip,items:its,item_groups:its.map(nm=>grp[nm]||''),weeks:wks,months:mos,agg,nokRows:nok});}
+    // ---------- Inspeções sem VRID (insp: agg com chave por checklist) ----------
+    if(P[0].insp){const L=k=>uni(P.map(p=>p.insp[k]||[]));
+      const car=L('carriers'),tip=L('tipos'),its=L('items'),wks=uni(P.map(p=>p.insp.weeks),ord),mos=uni(P.map(p=>p.insp.months),(a,b)=>mk(a)-mk(b));
+      const ci=idx(car),ti=idx(tip),ii=idx(its),wi=idx(wks),mi=idx(mos),grp={};
+      P.forEach(p=>(p.insp.items||[]).forEach((nm,j)=>{if(!(nm in grp))grp[nm]=(p.insp.item_groups||[])[j]}));
+      const agg=[],sem=[],nk=[],va=new Set(),vs=new Set(),vn=new Set();let com=0,nokT=0;
+      P.forEach(p=>{const I=p.insp,keys=I.keys||[];
+        I.agg.forEach((r,j)=>{const k=keys[j];if(k!=null){if(va.has(k))return;va.add(k);}
+          agg.push([ci.get(I.carriers[r[0]]),mi.get(I.months[r[1]]),ti.get(I.tipos[r[2]]),r[3],r[4],wi.get(I.weeks[r[5]])]);if(r[3])com++;if(r[4])nokT++;});
+        (I.semRows||[]).forEach(r=>{const k=r[0]+'|'+r[4];if(vs.has(k))return;vs.add(k);const n=r.slice();n[1]=ti.get(I.tipos[r[1]]);n[2]=ci.get(I.carriers[r[2]]);n[8]=mi.get(I.months[r[8]]);n[9]=wi.get(I.weeks[r[9]]);sem.push(n);});
+        (I.nokRows||[]).forEach(r=>{const k=r[0]+'|'+r[4];if(vn.has(k))return;vn.add(k);const n=r.slice();n[1]=ti.get(I.tipos[r[1]]);n[2]=ci.get(I.carriers[r[2]]);n[7]=mi.get(I.months[r[7]]);n[8]=r[8].map(x=>ii.get(I.items[x]));n[9]=wi.get(I.weeks[r[9]]);nk.push(n);});});
+      D.insp=Object.assign({},P[0].insp,{carriers:car,tipos:tip,items:its,item_groups:its.map(nm=>grp[nm]||''),weeks:wks,months:mos,
+        agg,semRows:sem,nokRows:nk,total:agg.length,com_vrid:com,sem_vrid:sem.length,nok_total:nokT});}
+    // ---------- Divergências (viagem tem 1 dona -> soma direta) ----------
+    if(P[0].div){const rows=[],v=new Set();P.forEach(p=>p.div.rows.forEach(r=>{if(v.has(r[0]))return;v.add(r[0]);rows.push(r)}));
+      const s=k=>P.reduce((a,p)=>a+(p.div[k]||0),0);
+      D.div=Object.assign({},P[0].div,{rows,casadas:s('casadas'),iguais:s('iguais'),divergentes:s('divergentes'),naoComp:s('naoComp'),nomes:Object.assign({},...P.map(p=>p.div.nomes||{}))});}
+    // ---------- Combustível (placa: conta 1 vez no total; por transportadora: cada pacote com o seu rótulo) ----------
+    if(P[0].fuel){const car=uni(P.map(p=>p.fuel.carriers)),ci=idx(car),rows=[],vp=new Set(),dist=[0,0,0,0],byc=new Map();
+      P.forEach(p=>{const F=p.fuel;
+        F.rows.forEach(r=>{const n=r.slice();n[1]=ci.get(F.carriers[r[1]]);rows.push(n);if(!vp.has(r[0])){vp.add(r[0]);dist[r[3]]++;}});
+        F.byCarrier.forEach(r=>{const c=ci.get(F.carriers[r[0]]),o=byc.get(c)||[c,0,0,0,0];for(let j=1;j<r.length;j++)o[j]=(o[j]||0)+r[j];byc.set(c,o);});});
+      D.fuel=Object.assign({},P[0].fuel,{carriers:car,rows,dist,total:vp.size,byCarrier:[...byc.values()].sort((a,b)=>(b[1]+b[2]+b[3]+b[4])-(a[1]+a[2]+a[3]+a[4]))});}
+    D.__juntado=P.length;
+    return D;
+  }
+  
   async function runApp(key){
     carregando(true); let dados;
-    try{ dados=await pack(key); }catch(e){ carregando(false); throw e; }
+    try{
+      if(key!=='_ALL'&&key.includes('+')){   // várias transportadoras: baixa a de cada uma e junta no navegador
+        const ps=[]; for(const k of key.split('+')){ const d=await pack(k); if(d) ps.push(d); }
+        dados=ps.length?juntarPacotes(ps):null;
+      } else dados=await pack(key);
+    }catch(e){ carregando(false); throw e; }
     if(!dados){ carregando(false); return false; }
     if(window.Chart&&Chart.instances) Object.values(Chart.instances).forEach(c=>{try{c.destroy()}catch(e){}});
     SNAP.forEach(([id,h])=>{$(id).innerHTML=h});
@@ -668,8 +778,10 @@
       if(veTudo(u)){ try{await carregarConf();preencherVerComo();}catch(e){} }
       else {
         // transportadora (ou Amazon com algumas transportadoras): pacote combinado se existir; senão, cada sigla com um seletor no topo
-        const cand=(u.siglas.length>1?[SESS.view]:[]).concat([...u.siglas].sort()); const disp=[];
-        for(const k of cand){ try{const c=await db.doc('paineis/'+k).get(); if(c.exists){disp.push(k); Object.assign(CONF.siglas,c.data().nomes||{});}}catch(e){} }
+        // cada transportadora tem o seu pacote; com mais de uma, o painel junta as do usuário no navegador (qualquer combinação)
+        const tem=[];
+        for(const k of [...u.siglas].sort()){ try{const c=await db.doc('paineis/'+k).get(); if(c.exists){tem.push(k); Object.assign(CONF.siglas,c.data().nomes||{});}}catch(e){} }
+        const disp=tem.length>1?[tem.join('+')].concat(tem):tem;
         if(!disp.length){ await auth.signOut(); travar('Ainda não há dados publicados para '+u.siglas.join(' + ')+'. Fale com a Demarco.'); return; }
         SESS.opcoes=disp; SESS.view=disp[0];
         if(disp.length>1){ $('ubAs').innerHTML=disp.map(k=>'<option value="'+k+'">'+(k.includes('+')?'Todas as minhas ('+k.split('+').join(' + ')+')':k+' · '+esc(nomeS(k)))+'</option>').join('');
@@ -701,6 +813,19 @@
     try{await auth.sendPasswordResetEmail(m);}catch(x){}
     ok('Se este e-mail tiver acesso, enviamos um link para criar uma nova senha. Olhe também o spam.');};
   $('ubOut').onclick=async()=>{await auth.signOut();location.reload();};
+  // trocar a própria senha (pede a senha atual para confirmar a identidade)
+  const pwMsg=(t,okk)=>{$('pwMsg').textContent=t;$('pwMsg').className='ac-msg '+(okk?'ok':'err')};
+  $('ubPass').onclick=()=>{['pwAtual','pwNova','pwNova2'].forEach(i=>$(i).value='');pwMsg('',true);$('pwMask').style.display='flex';$('pwAtual').focus();};
+  $('pwCancel').onclick=()=>{$('pwMask').style.display='none'};
+  $('pwOk').onclick=async()=>{const a=$('pwAtual').value,n=$('pwNova').value,n2=$('pwNova2').value,u=auth.currentUser;
+    if(!u) return pwMsg('Entre de novo para trocar a senha.');
+    if(n.length<6) return pwMsg('A nova senha precisa ter pelo menos 6 caracteres.');
+    if(n!==n2) return pwMsg('As duas senhas novas não são iguais.');
+    $('pwOk').disabled=true;
+    try{await u.reauthenticateWithCredential(firebase.auth.EmailAuthProvider.credential(u.email,a));await u.updatePassword(n);
+      pwMsg('Senha alterada.',true);setTimeout(()=>{$('pwMask').style.display='none'},1200);}
+    catch(x){const c=(x&&x.code)||'';pwMsg(/wrong-password|invalid-credential|invalid-login/.test(c)?'Senha atual incorreta.':/too-many/.test(c)?'Muitas tentativas. Aguarde alguns minutos.':erroAuth(x));}
+    finally{$('pwOk').disabled=false;}};
 
   // ---------------- aba Acessos (admin) — grava em usuarios/{email} ----------------
   function todas(){return Object.keys(CONF.siglas||{}).sort();}
@@ -716,12 +841,20 @@
     $('acSig').innerHTML=todas().filter(s=>!f||(s+' '+nomeS(s)).toLowerCase().includes(f)).map(s=>
       '<label><input type="'+tp+'" name="acSigR" value="'+s+'"'+((SEL.has(s)||TODAS)?' checked':'')+' style="width:auto"> <b>'+s+'</b> '+esc(nomeS(s))+
       ((CONF.comDados||[]).includes(s)?'':'<span class="sd">sem dados</span>')+'</label>').join('')||'<div style="color:var(--muted);font-size:12.5px;padding:6px">Publique os dados primeiro (aba ⬆ Publicar) para carregar a lista de transportadoras.</div>';}
-  function limpar(){EDIT=null;SEL=new Set();TODAS=false;$('acFormTit').textContent='Adicionar usuário';$('acMail').value='';$('acMail').disabled=false;$('acNome').value='';
+  function limpar(){EDIT=null;SEL=new Set();TODAS=false;$('acSenha').value='';$('acSenhaBox').style.display='';$('acFormTit').textContent='Adicionar usuário';$('acMail').value='';$('acMail').disabled=false;$('acNome').value='';
     $('acPerfil').value='transportadora';$('acAtivo').checked=true;$('acSigBusca').value='';perfilUI();}
-  function editar(u){EDIT={email:u.email};TODAS=u.perfil==='amazon'&&!!u.todas;SEL=new Set(u.siglas||[]);$('acFormTit').textContent='Editar usuário';$('acMail').value=u.email;$('acMail').disabled=true;
+  function editar(u){EDIT={email:u.email};$('acSenha').value='';$('acSenhaBox').style.display='none';TODAS=u.perfil==='amazon'&&!!u.todas;SEL=new Set(u.siglas||[]);$('acFormTit').textContent='Editar usuário';$('acMail').value=u.email;$('acMail').disabled=true;
     $('acNome').value=u.nome||'';$('acPerfil').value=u.perfil;$('acAtivo').checked=!!u.ativo;$('acSigBusca').value='';
     perfilUI();window.scrollTo({top:0,behavior:'smooth'});}
   function msg(t,okk){$('acMsg').textContent=t;$('acMsg').className='ac-msg '+(okk?'ok':'err')}
+  // cria o login (e-mail/senha) sem derrubar a sessão do admin: usa uma 2ª instância do app (igual ao painel do Grupo Vyas)
+  async function criarLogin(email,senha){
+    const sec=firebase.apps.find(a=>a.name==='cadastro')||firebase.initializeApp(CFG,'cadastro');
+    try{await sec.auth().createUserWithEmailAndPassword(email,senha);await sec.auth().signOut();return {jaExistia:false};}
+    catch(e){if(e&&e.code==='auth/email-already-in-use')return {jaExistia:true};throw e;}
+  }
+  function erroAuth(e){const c=(e&&e.code)||'';return /weak-password/.test(c)?'Senha fraca: use pelo menos 6 caracteres.':/invalid-email/.test(c)?'E-mail inválido.':
+    /operation-not-allowed/.test(c)?'O login por e-mail/senha está desligado no Firebase.':/network/.test(c)?'Sem conexão com o servidor.':(e&&e.message)||String(e);}
   async function carregarUsers(){const qs=await db.collection('usuarios').get(); USERS=qs.docs.map(d=>Object.assign({email:d.id},d.data(),{siglas:[...(d.data().siglas||[])]}));}
   async function salvar(){
     const m=normMail($('acMail').value), perfil=$('acPerfil').value, todasAmz=perfil==='amazon'&&TODAS, sig=(perfil==='admin'||todasAmz)?[]:[...SEL].sort();
@@ -730,16 +863,20 @@
     if(perfil==='transportadora'&&sig.length!==1) return msg('Perfil Transportadora: escolha uma transportadora.');
     if(perfil==='amazon'&&!todasAmz&&!sig.length) return msg('Escolha as transportadoras ou clique em "Selecionar todas".');
     if(isMaster(m)&&(perfil!=='admin'||!$('acAtivo').checked)) return msg('Os e-mails master são sempre admin ativos.');
+    const senha=$('acSenha').value;
+    if(!EDIT&&senha.length<6) return msg('Informe a senha inicial (mínimo 6 caracteres).');
     const rec={nome:$('acNome').value.trim(),perfil,siglas:sig,todas:todasAmz,ativo:$('acAtivo').checked,atualizadoEm:FV.serverTimestamp(),atualizadoPor:SESS.user.email};
-    $('acSalvar').disabled=true;
+    $('acSalvar').disabled=true; let jaTinha=false;
+    if(!EDIT){ try{ jaTinha=(await criarLogin(m,senha)).jaExistia; }catch(e){ $('acSalvar').disabled=false; return msg('Não consegui criar o login: '+erroAuth(e)); } }
     try{ await db.doc('usuarios/'+m).set(rec); }catch(e){ $('acSalvar').disabled=false; return msg('Não consegui salvar: '+e.message); }
     $('acSalvar').disabled=false;
     const eraEdit=!!EDIT, k=keyOf({perfil,siglas:sig,todas:todasAmz});
     const semDados=sig.filter(s=>!(CONF.comDados||[]).includes(s));
     const aviso=(perfil==='admin'||todasAmz)?'':(semDados.length?' Ainda não há dados de '+semDados.join(', ')+'.':'')+
-      (sig.length>1&&!(CONF.chaves||[]).includes(k)?' Ele escolhe a transportadora num seletor no topo do painel (uma por vez); se quiser a visão somada dessas transportadoras, peça ao Claude na próxima publicação.':'');
+      '';
     await carregarUsers(); limpar(); renderAdmin();
-    msg((eraEdit?'Usuário atualizado.':'Usuário salvo. Lembre de criar o login dele em Firebase › Authentication.')+aviso,true);
+    msg((eraEdit?'Usuário atualizado.':(jaTinha?'Usuário salvo. Este e-mail já tinha login: a senha anterior foi mantida (use "Redefinir senha" se precisar).':
+      'Usuário criado. Passe a senha inicial para a pessoa por um canal seguro e peça para ela trocar no primeiro acesso.'))+aviso,true);
   }
   function renderAdmin(){
     const at=USERS.filter(u=>u.ativo), adm=at.filter(u=>u.perfil==='admin').length;
@@ -759,7 +896,7 @@
         '<td>'+(veTudo(u)?'<span style="color:var(--muted)">todas</span>':u.siglas.map(s=>'<span class="ac-chip" title="'+esc(nomeS(s))+'">'+s+'</span>').join(''))+'</td>'+
         '<td><span class="ac-st '+(u.ativo?'on':'off')+'">'+(u.ativo?'Ativo':'Desativado')+'</span></td>'+
         '<td class="ac-act"><button data-a="ed" data-i="'+i+'">Editar</button>'+(eu?'':'<button data-a="tg" data-i="'+i+'">'+(u.ativo?'Desativar':'Ativar')+'</button>')+
-        (u.perfil!=='admin'?'<button data-a="vc" data-i="'+i+'">Ver como</button>':'')+
+        (u.perfil!=='admin'?'<button data-a="vc" data-i="'+i+'">Ver como</button>':'')+'<button data-a="rs" data-i="'+i+'">Redefinir senha</button>'+
         (eu||isMaster(u.email)?'':'<button class="dang" data-a="rm" data-i="'+i+'">Remover</button>')+'</td></tr>';}).join('')||'<tr><td colspan="6" style="color:var(--muted)">Nenhum usuário cadastrado ainda. Os e-mails master ('+esc(MASTERS.join(', '))+') já são admin.</td></tr>';
     $('acMiss').innerHTML=miss.map(s=>'<span class="ac-chip" title="'+esc(nomeS(s))+'">'+s+' · '+esc(nomeS(s))+'</span>').join('')||'<span style="color:var(--muted)">Todas as transportadoras com dados têm pelo menos um usuário ativo.</span>';
     $('acMissN').textContent=miss.length+' transportadora(s)';
@@ -769,9 +906,12 @@
     if(b.dataset.a==='tg'){try{await db.doc('usuarios/'+normMail(u.email)).update({ativo:!u.ativo,atualizadoEm:FV.serverTimestamp(),atualizadoPor:SESS.user.email});}catch(x){return msg('Não consegui alterar: '+x.message);}
       await carregarUsers();renderAdmin();msg(!u.ativo?'Acesso reativado.':'Acesso desativado — vale no próximo login.',true);}
     if(b.dataset.a==='vc') verComo(keyOf(u));
+    if(b.dataset.a==='rs'){try{await auth.sendPasswordResetEmail(normMail(u.email));}catch(x){return msg('Não consegui enviar: '+erroAuth(x));}
+      msg('Enviamos para '+u.email+' um e-mail para criar uma nova senha (pode cair no spam).',true);}
     if(b.dataset.a==='rm'){if(!b.classList.contains('conf')){b.classList.add('conf');b.textContent='Confirmar remoção';return;}
       try{await db.doc('usuarios/'+normMail(u.email)).delete();}catch(x){return msg('Não consegui remover: '+x.message);}
-      await carregarUsers();renderAdmin();msg('Usuário removido do painel. Para apagar o login, remova também em Firebase › Authentication.',true);}});
+      await carregarUsers();renderAdmin();msg('Usuário removido: ele não acessa mais o painel. (O login continua existindo no Firebase, mas sem acesso a nada.)',true);}});
+  $('acSenhaVer').onchange=()=>{$('acSenha').type=$('acSenhaVer').checked?'text':'password'};
   $('acSalvar').onclick=salvar; $('acCancelar').onclick=()=>{limpar();msg('',true)};
   $('acPerfil').onchange=perfilUI;
   $('acTodas').onclick=()=>{TODAS=true;SEL=new Set(todas());perfilUI();};
@@ -864,6 +1004,36 @@ const PP=50;
 const __FANT={};function el(i){return document.getElementById(i)||__FANT[i]||(__FANT[i]=document.createElement(/^ch/.test(i)?'canvas':(/^(at|esp|p4|w4|m4|c4)[A-Z]/.test(i)?'select':'div')))}
 function esc(s){return(s==null?'':String(s)).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]))}
 function opt(sel,val,txt){const o=document.createElement('option');o.value=val;o.textContent=txt;sel.appendChild(o)}
+// ---- seleção múltipla (transportadoras) — 30/11/2026 ----
+// Transforma um <select> em caixa com checkboxes. sel.value = valores marcados separados por vírgula ('' = todas);
+// dispara 'change' no select original, então os listeners existentes continuam valendo. msSet(sel) -> Set|null.
+function msel(sel,items){
+  if(sel.__ms){sel.__ms.remove();}
+  sel.style.display='none';
+  const box=document.createElement('div');box.className='ms';
+  box.innerHTML='<button type="button" class="ms-btn"></button><div class="ms-pop"><input type="text" class="ms-q" placeholder="Buscar código…"><div class="ms-act"><a data-a="all">Marcar todas</a><a data-a="none">Limpar</a></div><div class="ms-list"></div></div>';
+  sel.after(box);sel.__ms=box;
+  const btn=box.querySelector('.ms-btn'),list=box.querySelector('.ms-list'),q=box.querySelector('.ms-q');
+  list.innerHTML=items.map(([v,l])=>'<label class="ms-it"><input type="checkbox" value="'+esc(v)+'"><span>'+esc(l)+'</span></label>').join('');
+  const chks=[...list.querySelectorAll('input')];
+  const marcados=()=>chks.filter(c=>c.checked);
+  const upd=()=>{const m=marcados(),nm=m.map(c=>c.nextSibling.textContent);
+    btn.textContent=!m.length||m.length===chks.length?'Todas':(m.length<=3?nm.join(', '):m.length+' selecionadas');
+    btn.title=m.length?nm.join(', '):'Todas';btn.classList.toggle('on',m.length>0&&m.length<chks.length);};
+  const fire=()=>{upd();sel.dispatchEvent(new Event('change'))};
+  Object.defineProperty(sel,'value',{configurable:true,
+    get(){const m=marcados();return (!m.length||m.length===chks.length)?'':m.map(c=>c.value).join(',')},
+    set(x){const v=String(x==null?'':x).split(',');chks.forEach(c=>c.checked=x!==''&&v.includes(c.value));upd();}});
+  chks.forEach(c=>c.addEventListener('change',fire));
+  box.querySelector('[data-a=all]').onclick=()=>{chks.forEach(c=>{if(c.parentNode.style.display!=='none')c.checked=true});fire()};
+  box.querySelector('[data-a=none]').onclick=()=>{chks.forEach(c=>c.checked=false);fire()};
+  q.addEventListener('input',()=>{const t=q.value.trim().toUpperCase();chks.forEach(c=>c.parentNode.style.display=!t||c.nextSibling.textContent.toUpperCase().includes(t)?'':'none')});
+  btn.onclick=e=>{e.stopPropagation();document.querySelectorAll('.ms.open').forEach(o=>{if(o!==box)o.classList.remove('open')});box.classList.toggle('open');if(box.classList.contains('open'))q.focus();};
+  box.addEventListener('click',e=>e.stopPropagation());
+  if(!window.__msDoc){window.__msDoc=1;document.addEventListener('click',()=>document.querySelectorAll('.ms.open').forEach(o=>o.classList.remove('open')));}
+  upd();
+}
+function msSet(sel,num){const v=sel.value;if(v==='')return null;return new Set(v.split(',').map(x=>num?+x:x));}
 function pctOf(n,d){return d>0?(n/d*100).toFixed(1)+'%':'—'}
 function dl(txt,name){const b=new Blob(["﻿"+txt],{type:'text/csv;charset=utf-8'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=name;a.click()}
 function colTotal(ctx){let s=0;ctx.chart.data.datasets.forEach(d=>s+=(+d.data[ctx.dataIndex]||0));return s}
@@ -895,7 +1065,7 @@ document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>{
 const fWeek=el('fWeek'),fMonth=el('fMonth'),fCarrier=el('fCarrier'),fStatus=el('fStatus'),fAnom=el('fAnom'),fSearch=el('fSearch'),fFrom=el('fFrom'),fTo=el('fTo');
 opt(fWeek,'','Todas'); D.weeks.forEach(w=>opt(fWeek,w,w));
 opt(fMonth,'','Todos'); D.months.forEach(m=>opt(fMonth,m,m));
-opt(fCarrier,'','Todas'); D.carriers.map((c,i)=>[c,i]).sort((a,b)=>a[0].localeCompare(b[0])).forEach(([c,i])=>opt(fCarrier,i,c));
+msel(fCarrier,D.carriers.map((c,i)=>[String(i),c]).sort((a,b)=>a[1].localeCompare(b[1])));
 opt(fStatus,'','Todos'); SCL.forEach((s,i)=>opt(fStatus,i,s));
 opt(fAnom,'','Todas'); [['1','OK'],['2','NOK']].forEach(([v,t])=>opt(fAnom,v,t));
 let sortK=4,sortDir=-1,page=0,filtered=[];
@@ -910,12 +1080,12 @@ el('prev').onclick=()=>{if(page>0){page--;drawTable()}};
 el('next').onclick=()=>{if((page+1)*PP<filtered.length){page++;drawTable()}};
 document.querySelectorAll('#view-farol th[data-k]').forEach(th=>th.onclick=()=>{const k=+th.dataset.k;if(sortK===k)sortDir*=-1;else{sortK=k;sortDir=1}page=0;drawTable()});
 function computeFilter(){
-  const w=fWeek.value,m=fMonth.value,c=fCarrier.value,s=fStatus.value,a=fAnom.value,q=fSearch.value.trim().toUpperCase();
+  const w=fWeek.value,m=fMonth.value,cs=msSet(fCarrier,true),s=fStatus.value,a=fAnom.value,q=fSearch.value.trim().toUpperCase();
   const df=fFrom.value,dtt=fTo.value;
   const wi=w===''?-1:D.weeks.indexOf(w), mi=m===''?-1:D.months.indexOf(m);
   return D.rows.filter(r=>{
     if(wi>=0&&r[2]!==wi)return false; if(mi>=0&&r[3]!==mi)return false;
-    if(c!==''&&r[1]!==+c)return false; if(s!==''&&r[6]!==+s)return false; if(a!==''&&r[10]!==+a)return false;
+    if(cs&&!cs.has(r[1]))return false; if(s!==''&&r[6]!==+s)return false; if(a!==''&&r[10]!==+a)return false;
     if(df||dtt){const dd=(r[4]||'').slice(0,10); if(!dd)return false; if(df&&dd<df)return false; if(dtt&&dd>dtt)return false;}
     if(q&&!((r[0]||'').toUpperCase().includes(q)||(r[5]||'').toUpperCase().includes(q)))return false;
     return true;});
@@ -1039,90 +1209,81 @@ function drawTable2(){
   const pages=Math.max(1,Math.ceil(filtered2.length/PP));el('pinfo2').textContent=`Página ${page2+1} de ${pages}`;el('prev2').disabled=page2===0;el('next2').disabled=(page2+1)>=pages;
 }
 
-// ================= ABA 3 (ANOMALIAS) =================
-const aOrigem=el('aOrigem');
-const aWeek=el('aWeek'),aMonth=el('aMonth'),aCarrier=el('aCarrier'),aTipo=el('aTipo'),aSearch=el('aSearch');
-let A=D.insp;   // origem ativa das anomalias: D.insp = pré-uso ; D.anomAud = auditoria (Miguel)
-function fillAnomFilters(){
-  aWeek.innerHTML='';aMonth.innerHTML='';aCarrier.innerHTML='';aTipo.innerHTML='';
+// ================= ABA 3 (ANOMALIAS) — revisada 01/12/2026: pré-uso + auditoria numa base só, transportadora em código =================
+// D.anom.agg = [origem, cod, mês, tipo, semana, nok] · D.anom.nokRows = [origem, placa, tipo, cod, usuário, data, carreta, vrid, mês, semana, [itens]]
+const A=D.anom||{origens:['Pré-uso','Auditoria (Miguel)'],carriers:[],tipos:[],months:[],weeks:[],items:[],item_groups:[],agg:[],nokRows:[]};
+const aOrigem=el('aOrigem'),aWeek=el('aWeek'),aMonth=el('aMonth'),aCarrier=el('aCarrier'),aTipo=el('aTipo'),aSearch=el('aSearch');
+(function(){
+  msel(aOrigem,A.origens.map((o,i)=>[String(i),o]));
   opt(aWeek,'','Todas'); A.weeks.forEach(w=>opt(aWeek,w,w));
   opt(aMonth,'','Todos'); A.months.forEach(m=>opt(aMonth,m,m));
-  opt(aCarrier,'','Todas'); A.carriers.map((c,i)=>[c,i]).sort((a,b)=>a[0].localeCompare(b[0])).forEach(([c,i])=>opt(aCarrier,i,c));
+  msel(aCarrier,A.carriers.map((c,i)=>[String(i),c]).sort((a,b)=>a[1].localeCompare(b[1])));
   opt(aTipo,'','Todos'); A.tipos.map((t,i)=>[t,i]).sort((a,b)=>a[0].localeCompare(b[0])).forEach(([t,i])=>opt(aTipo,i,t));
-}
-fillAnomFilters();
-function aggFilterA(mi,ci,ti,wi){return A.agg.filter(a=>(mi<0||a[1]===mi)&&(ci<0||a[0]===ci)&&(ti<0||a[2]===ti)&&(wi==null||wi<0||a[5]===wi))}
+})();
 let page3=0,filtered3=[],chOkNok,chItems,chAnCar,chRate,chGroup,chTipo,chEvol;
-if(aOrigem)aOrigem.addEventListener('change',()=>{A=(aOrigem.value==='aud'?(D.anomAud||D.insp):D.insp);fillAnomFilters();aSearch.value='';page3=0;render3()});
-[aWeek,aMonth,aCarrier,aTipo].forEach(s=>s.addEventListener('change',()=>{page3=0;render3()}));
+[aOrigem,aWeek,aMonth,aCarrier,aTipo].forEach(s=>s.addEventListener('change',()=>{page3=0;render3()}));
 aSearch.addEventListener('input',()=>{page3=0;render3()});
-el('aReset').onclick=()=>{[aWeek,aMonth,aCarrier,aTipo].forEach(s=>s.value='');aSearch.value='';page3=0;render3()};
-el('aCsv').onclick=()=>{const h=['Identificador','Tipo','Transportadora','Usuario','Data checklist','Placa carreta','VRID','Itens NOK'];const L=[h.join(';')];
-  filtered3.forEach(r=>L.push([r[0],A.tipos[r[1]],A.carriers[r[2]],r[3],r[4],r[5],r[6],r[8].map(k=>A.items[k]).join(' | ')].map(x=>'"'+String(x==null?'':x).replace(/"/g,'""')+'"').join(';')));dl(L.join('\n'),(aOrigem&&aOrigem.value==='aud'?'anomalias_auditoria.csv':'inspecoes_anomalias.csv'));};
+el('aReset').onclick=()=>{[aOrigem,aWeek,aMonth,aCarrier,aTipo].forEach(s=>s.value='');aSearch.value='';page3=0;render3()};
+el('aCsv').onclick=()=>{const h=['Origem','Identificador','Tipo','Transportadora','Usuario','Data checklist','Placa carreta','VRID','Itens NOK'];const L=[h.join(';')];
+  filtered3.forEach(r=>L.push([A.origens[r[0]],r[1],A.tipos[r[2]],A.carriers[r[3]],r[4],r[5],r[6],r[7],r[10].map(k=>A.items[k]).join(' | ')].map(x=>'"'+String(x==null?'':x).replace(/"/g,'""')+'"').join(';')));dl(L.join('\n'),'inspecoes_anomalias.csv');};
 el('prev3').onclick=()=>{if(page3>0){page3--;drawTable3()}};
 el('next3').onclick=()=>{if((page3+1)*PP<filtered3.length){page3++;drawTable3()}};
 function barH(canvas,labels,data,color,fmt){return new Chart(el(canvas),{type:'bar',data:{labels,datasets:[{data,backgroundColor:color}]},
   options:{indexAxis:'y',responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},
-    datalabels:{display:true,anchor:'end',align:'right',color:'#374151',font:{weight:'bold',size:10},formatter:fmt||((v)=>v)}},scales:{x:{beginAtZero:true}}}});}
+    datalabels:{display:true,anchor:'end',align:'right',color:'#374151',font:{weight:'bold',size:10},formatter:fmt||((v)=>v)}},scales:{x:{beginAtZero:true,grace:'10%'}}}});}
 function render3(){
-  const wi=aWeek.value===''?-1:A.weeks.indexOf(aWeek.value), mi=aMonth.value===''?-1:A.months.indexOf(aMonth.value), ci=aCarrier.value===''?-1:+aCarrier.value, ti=aTipo.value===''?-1:+aTipo.value;
-  const fa=aggFilterA(mi,ci,ti,wi);
-  const tot=fa.length, nok=fa.filter(a=>a[4]===1).length, ok=tot-nok;
-  // nokRows filtrados
+  const os=msSet(aOrigem,true), cs=msSet(aCarrier,true);
+  const wi=aWeek.value===''?-1:A.weeks.indexOf(aWeek.value), mi=aMonth.value===''?-1:A.months.indexOf(aMonth.value), ti=aTipo.value===''?-1:+aTipo.value;
+  const fa=A.agg.filter(a=>(!os||os.has(a[0]))&&(!cs||cs.has(a[1]))&&(mi<0||a[2]===mi)&&(ti<0||a[3]===ti)&&(wi<0||a[4]===wi));
+  const tot=fa.length, nok=fa.filter(a=>a[5]===1).length, ok=tot-nok;
   const nq=aSearch.value.trim().toUpperCase();
-  const nf=A.nokRows.filter(r=>(mi<0||r[7]===mi)&&(ci<0||r[2]===ci)&&(ti<0||r[1]===ti)&&(wi<0||r[9]===wi));
-  const nItens=nf.reduce((s,r)=>s+r[8].length,0);
-  const carrSet=new Set(nf.map(r=>r[2]));
+  const nf=A.nokRows.filter(r=>(!os||os.has(r[0]))&&(!cs||cs.has(r[3]))&&(mi<0||r[8]===mi)&&(ti<0||r[2]===ti)&&(wi<0||r[9]===wi));
+  const nItens=nf.reduce((s,r)=>s+r[10].length,0);
+  const carrSet=new Set(nf.map(r=>r[3]));
   el('kpis3').innerHTML='';
   kpiCard(el('kpis3'),'b','Total de inspeções',tot.toLocaleString('pt-BR'),'');
   kpiCard(el('kpis3'),'r','Inspeções com anomalia',nok.toLocaleString('pt-BR'),pctOf(nok,tot)+' dos checks');
   kpiCard(el('kpis3'),'a','Itens reprovados (NOK)',nItens.toLocaleString('pt-BR'),'');
   kpiCard(el('kpis3'),'g','Transportadoras impactadas',carrSet.size.toLocaleString('pt-BR'),'');
-  // OK x NOK
   if(chOkNok)chOkNok.destroy();
   chOkNok=new Chart(el('chOkNok'),{type:'doughnut',data:{labels:['OK','NOK'],datasets:[{data:[ok,nok],backgroundColor:['#16a34a','#dc2626'],borderWidth:2,borderColor:'#fff'}]},
     options:{responsive:true,maintainAspectRatio:false,cutout:'55%',plugins:{legend:{position:'bottom',labels:{boxWidth:12}},
       datalabels:{display:()=>tot>0,color:'#fff',font:{weight:'bold',size:12},formatter:(v)=>tot>0?(v/tot*100).toFixed(1)+'%':''}}}});
-  // top10 itens
-  const itc={};nf.forEach(r=>r[8].forEach(k=>itc[k]=(itc[k]||0)+1));
+  const itc={};nf.forEach(r=>r[10].forEach(k=>itc[k]=(itc[k]||0)+1));
   const topit=Object.entries(itc).map(([k,n])=>[A.items[k],n]).sort((a,b)=>b[1]-a[1]).slice(0,10);
   if(chItems)chItems.destroy();chItems=barH('chItems',topit.map(x=>x[0]),topit.map(x=>x[1]),'#b91c1c');
-  // top10 transportadoras por volume NOK
-  const cc={};nf.forEach(r=>cc[r[2]]=(cc[r[2]]||0)+1);
+  const cc={};nf.forEach(r=>cc[r[3]]=(cc[r[3]]||0)+1);
   const topc=Object.entries(cc).map(([i,n])=>[A.carriers[i],n]).sort((a,b)=>b[1]-a[1]).slice(0,10);
   if(chAnCar)chAnCar.destroy();chAnCar=barH('chAnCar',topc.map(x=>x[0]),topc.map(x=>x[1]),'#dc2626');
-  // taxa % por transportadora (agg por carrier: total e nok), min 30
-  const perc={};const normC=x=>/GAFOR/i.test(x)?'GAFOR':x;fa.forEach(a=>{[...new Set(String(A.carriers[a[0]]||'').split(',').map(x=>x.trim()).filter(Boolean).map(normC))].forEach(nm=>{const o=perc[nm]=perc[nm]||[0,0];o[0]++;if(a[4])o[1]++})});
-  let rate=Object.entries(perc).filter(([nm,o])=>o[0]>=30).map(([nm,o])=>[nm,o[1]/o[0]*100,o[0]]).sort((a,b)=>b[1]-a[1]).slice(0,10);
+  const perc={};fa.forEach(a=>{const o=perc[a[1]]=perc[a[1]]||[0,0];o[0]++;if(a[5])o[1]++});
+  const rate=Object.entries(perc).filter(([i,o])=>o[0]>=30).map(([i,o])=>[A.carriers[i],o[1]/o[0]*100,o[0]]).sort((a,b)=>b[1]-a[1]).slice(0,10);
   if(chRate)chRate.destroy();chRate=barH('chRate',rate.map(x=>x[0]),rate.map(x=>+x[1].toFixed(1)),'#f59e0b',(v)=>v+'%');
-  // NOK por grupo
-  const gg={};nf.forEach(r=>r[8].forEach(k=>{const g=grpShort(A.item_groups[k]);gg[g]=(gg[g]||0)+1}));
+  const gg={};nf.forEach(r=>r[10].forEach(k=>{const g=grpShort(A.item_groups[k]||'Outros');gg[g]=(gg[g]||0)+1}));
   const glab=Object.keys(gg),gdata=glab.map(g=>gg[g]),gtot=gdata.reduce((a,b)=>a+b,0);
   if(chGroup)chGroup.destroy();
-  chGroup=new Chart(el('chGroup'),{type:'doughnut',data:{labels:glab,datasets:[{data:gdata,backgroundColor:['#dc2626','#f59e0b','#2563eb','#16a34a']}]},
+  chGroup=new Chart(el('chGroup'),{type:'doughnut',data:{labels:glab,datasets:[{data:gdata,backgroundColor:['#dc2626','#f59e0b','#2563eb','#16a34a','#7c3aed','#0891b2','#64748b','#db2777','#65a30d','#ea580c','#0d9488','#9333ea','#ca8a04','#475569']}]},
     options:{responsive:true,maintainAspectRatio:false,cutout:'50%',plugins:{legend:{position:'bottom',labels:{boxWidth:12,font:{size:10}}},
-      datalabels:{display:()=>gtot>0,color:'#fff',font:{weight:'bold',size:11},formatter:(v)=>gtot>0?(v/gtot*100).toFixed(0)+'%':''}}}});
-  // taxa por tipo de veiculo
-  const pt={};fa.forEach(a=>{const o=pt[a[2]]=pt[a[2]]||[0,0];o[0]++;if(a[4])o[1]++});
+      datalabels:{display:(ctx)=>gtot>0&&ctx.dataset.data[ctx.dataIndex]/gtot>=0.03,color:'#fff',font:{weight:'bold',size:11},formatter:(v)=>gtot>0?(v/gtot*100).toFixed(0)+'%':''}}}});
+  const pt={};fa.forEach(a=>{const o=pt[a[3]]=pt[a[3]]||[0,0];o[0]++;if(a[5])o[1]++});
   const tl=Object.entries(pt).map(([i,o])=>[A.tipos[i],o[1]/o[0]*100,o[0]]).filter(x=>x[2]>=1).sort((a,b)=>b[1]-a[1]);
   if(chTipo)chTipo.destroy();
   chTipo=new Chart(el('chTipo'),{type:'bar',data:{labels:tl.map(x=>x[0]),datasets:[{data:tl.map(x=>+x[1].toFixed(1)),backgroundColor:'#f59e0b'}]},
     options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},
-      datalabels:{display:true,anchor:'end',align:'top',color:'#374151',font:{weight:'bold',size:10},formatter:(v)=>v+'%'}},scales:{y:{beginAtZero:true}}}});
-  // evolucao mensal (% NOK por mes)
-  const pm=A.months.map(()=>[0,0]);fa.forEach(a=>{pm[a[1]][0]++;if(a[4])pm[a[1]][1]++});
+      datalabels:{display:true,anchor:'end',align:'top',color:'#374151',font:{weight:'bold',size:10},formatter:(v)=>v+'%'}},scales:{y:{beginAtZero:true,grace:'10%'}}}});
+  const pm=A.months.map(()=>[0,0]);fa.forEach(a=>{pm[a[2]][0]++;if(a[5])pm[a[2]][1]++});
   const evol=pm.map(o=>o[0]>0?+(o[1]/o[0]*100).toFixed(1):0);
   if(chEvol)chEvol.destroy();
   chEvol=new Chart(el('chEvol'),{type:'bar',data:{labels:A.months,datasets:[{label:'% anomalia',data:evol,backgroundColor:'#dc2626'}]},
     options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},
-      datalabels:{display:true,anchor:'end',align:'top',color:'#374151',font:{weight:'bold',size:11},formatter:(v)=>v+'%'}},scales:{y:{beginAtZero:true}}}});
-  filtered3=nf.filter(r=>{if(!nq)return true;const hay=(r[0]+' '+A.tipos[r[1]]+' '+A.carriers[r[2]]+' '+r[3]+' '+r[5]+' '+r[6]+' '+r[8].map(k=>A.items[k]).join(' ')).toUpperCase();return hay.includes(nq)});
+      datalabels:{display:true,anchor:'end',align:'top',color:'#374151',font:{weight:'bold',size:11},formatter:(v)=>v+'%'}},scales:{y:{beginAtZero:true,grace:'10%'}}}});
+  filtered3=nf.filter(r=>{if(!nq)return true;const hay=(r[1]+' '+A.tipos[r[2]]+' '+A.carriers[r[3]]+' '+r[4]+' '+r[6]+' '+r[7]+' '+r[10].map(k=>A.items[k]).join(' ')).toUpperCase();return hay.includes(nq)})
+    .sort((a,b)=>a[5]<b[5]?1:a[5]>b[5]?-1:0);
   drawTable3();
 }
 function drawTable3(){
   const tb=el('tbody3');tb.innerHTML='';
   filtered3.slice(page3*PP,page3*PP+PP).forEach(r=>{const tr=document.createElement('tr');
-    tr.innerHTML=`<td>${esc(r[0])}</td><td>${esc(A.tipos[r[1]])}</td><td>${esc(A.carriers[r[2]])}</td><td>${esc(r[3])}</td><td>${esc(r[4])}</td><td>${esc(r[5])}</td><td>${esc(r[6])}</td><td class="wrapc">${esc(r[8].map(k=>A.items[k]).join(', '))}</td>`;
+    tr.innerHTML=`<td><span class="tag">${r[0]===1?'Auditoria':'Pré-uso'}</span></td><td>${esc(r[1])}</td><td>${esc(A.tipos[r[2]])}</td><td>${esc(A.carriers[r[3]])}</td><td>${esc(r[4])}</td><td>${esc(r[5])}</td><td>${esc(r[6])}</td><td>${esc(r[7])}</td><td class="wrapc"><div style="width:380px;white-space:normal">${esc(r[10].map(k=>A.items[k]).join(', '))}</div></td>`;
     tb.appendChild(tr);});
   el('tblCount3').textContent=filtered3.length.toLocaleString('pt-BR')+' inspeções com anomalia';
   const pages=Math.max(1,Math.ceil(filtered3.length/PP));el('pinfo3').textContent=`Página ${page3+1} de ${pages}`;el('prev3').disabled=page3===0;el('next3').disabled=(page3+1)>=pages;
@@ -1244,155 +1405,200 @@ function renderResumo(){
   box.querySelectorAll('[data-goto]').forEach(btn2=>btn2.onclick=()=>{const t=document.querySelector('.tab[data-tab="'+btn2.dataset.goto+'"]');if(t)t.click()});
 }
 
-// ================= ABA AUDITORIA =================
+// ================= ABA AUDITORIA (revisada 30/11/2026: filtros no topo valem para a página inteira) =================
 const PL=D.plc||{carriers:[],cov:{pre:0,aud:0,both:0,only_pre:0,only_aud:0},byCarrier:[],doc:{types:[],ok:[],no:[],byCarrier:[],rows:[],total_placas:0}};
-const AUD=(D.bases&&D.bases.auditor&&D.bases.auditor.rows)||[];
-let chCov,chCovCar,auPage=0,auRows=[];
-(function(){const s=el('auCarrier');if(!s)return;const cs=[...new Set(AUD.map(r=>r[2]))].sort((a,b)=>String(a).localeCompare(b));
-  opt(s,'','Todas');cs.forEach(c=>opt(s,c,c));
-  const ms=[...new Set(AUD.map(r=>isoMonth(r[4])).filter(Boolean))];opt(el('auMonth'),'','Todos');ms.forEach(m=>opt(el('auMonth'),m,m));})();
-if(el('auCarrier')){[el('auCarrier'),el('auMonth')].forEach(s=>s.addEventListener('change',()=>{auPage=0;drawAudTable()}));
-  el('auSearch').addEventListener('input',()=>{auPage=0;drawAudTable()});
-  el('auReset').onclick=()=>{el('auCarrier').value='';el('auMonth').value='';el('auSearch').value='';auPage=0;drawAudTable()};
+const COD=D.codigos||{};
+function codOf(n){const v=COD[n];return v!=null&&v!==''?v:(n||'')}
+function codList(n){return codOf(n).split(',').map(x=>x.trim()).filter(Boolean)}
+function npl(p){return String(p||'').toUpperCase().replace(/[^A-Z0-9]/g,'')}
+function semAmz(iso){const t=new Date(String(iso).slice(0,10)+'T12:00:00Z');if(isNaN(t))return '';t.setUTCDate(t.getUTCDate()+1);
+  const day=t.getUTCDay()||7;t.setUTCDate(t.getUTCDate()+4-day);const y=t.getUTCFullYear();const w=Math.ceil(((t-Date.UTC(y,0,1))/864e5+1)/7);return y+'W'+String(w).padStart(2,'0');}
+const AU_SITES=['CGH7','GRU5','GRU8','GRU9'];   // regra de site: a definir pela Hannah
+// auditor: [placa, tipo, transp, inspetor, data, nNok, motivo, situação, semCadastro(0/1), obs]
+const AUD=((D.bases&&D.bases.auditor&&D.bases.auditor.rows)||[]).map(r=>({p:r[0],np:npl(r[0]),tipo:String(r[1]||'').toUpperCase(),cods:codList(r[2]),cod:codOf(r[2]),dt:r[4],d:String(r[4]).slice(0,10),
+  nn:r[5],mot:r[6],sit:r[7]||'',sc:r[8]?1:0,w:semAmz(r[4]),m:isoMonth(r[4]),ni:/^(não identificada|placa não informada)/i.test(r[0])}));
+const PRE_B=(D.bases&&D.bases.preuso)||{carriers:[],rows:[]};
+const AU_PRE=PRE_B.rows.map(r=>({np:npl(r[0]),cods:codList(PRE_B.carriers[r[2]]),d:String(r[4]).slice(0,10),vr:String(r[6]||'').toUpperCase(),w:semAmz(r[4]),m:isoMonth(r[4])})).filter(x=>x.np);
+const AU_TRIP=D.rows.map(r=>({np:npl(r[5]),cod:D.carriers[r[1]],d:String(r[4]).slice(0,10),vr:String(r[0]||'').toUpperCase(),w:D.weeks[r[2]],m:isoMonth(r[4])})).filter(x=>x.np);
+let chCov,chCovCar,auPage=0,auRows=[],AUF=null;
+(function(){if(!el('auCarrier'))return;
+  const ws=[...new Set(AUD.map(a=>a.w).filter(Boolean))].sort();opt(el('auWeek'),'','Todas');ws.forEach(w=>opt(el('auWeek'),w,w));
+  const mk=m=>{const[a,b]=m.split('/');return (+b)*100+MESPT.indexOf(a)};
+  const ms=[...new Set(AUD.map(a=>a.m).filter(Boolean))].sort((a,b)=>mk(a)-mk(b));opt(el('auMonth'),'','Todos');ms.forEach(m=>opt(el('auMonth'),m,m));
+  const cs=[...new Set(AUD.flatMap(a=>a.cods).concat(AU_PRE.flatMap(a=>a.cods)))].sort((a,b)=>a.localeCompare(b));
+  msel(el('auCarrier'),cs.map(c=>[c,c]));
+  opt(el('auSite'),'','Todas');AU_SITES.forEach(x=>opt(el('auSite'),x,x));
+  opt(el('auSit'),'','Todas');[['Aprovada','Aprovada'],['Reprovada','Reprovada'],['-','Sem situação']].forEach(([v,t])=>opt(el('auSit'),v,t));
+  opt(el('auCad'),'','Todos');[['1','Cadastrado'],['0','Não cadastrado']].forEach(([v,t])=>opt(el('auCad'),v,t));
+  ['auFrom','auTo','auWeek','auMonth','auCarrier','auSit','auCad','auSite'].forEach(i=>el(i).addEventListener('change',()=>{auPage=0;renderAud()}));
+  el('auSearch').addEventListener('input',()=>{auPage=0;renderAud()});
+  el('auReset').onclick=()=>{['auFrom','auTo','auWeek','auMonth','auCarrier','auSit','auCad','auSite','auSearch'].forEach(i=>el(i).value='');auPage=0;renderAud()};
   el('auPrev').onclick=()=>{if(auPage>0){auPage--;paintAud()}};el('auNext').onclick=()=>{if((auPage+1)*PP<auRows.length){auPage++;paintAud()}};
-  el('auCsv').onclick=()=>{const h=['Placa','Tipo','Transportadora','Inspetor','Data','Situação','Motivo da reprovação'];const L=[h.join(';')];
-    auRows.forEach(r=>L.push([r[0],r[1],r[2],r[3],r[4],r[7]||'',r[6]].map(x=>'"'+String(x==null?'':x).replace(/"/g,'""')+'"').join(';')));dl(L.join('\n'),'inspecoes_auditor.csv');};}
-function renderAud(){
-  const cov=PL.cov,au=R.auditoria;el('kpisA').innerHTML='';
-  kpiCard(el('kpisA'),'b','Placas c/ inspeção de auditor',(cov.aud||0).toLocaleString('pt-BR'),'todo o período');
-  kpiCard(el('kpisA'),'total','Inspecionados no mês '+(au.mes||''),(au.inspecionados||0).toLocaleString('pt-BR'),'');
-  kpiCard(el('kpisA'),'a','Placas c/ VRID no mês',(au.placasVrid||0).toLocaleString('pt-BR'),'');
-  kpiCard(el('kpisA'),'g','Cobertura no mês',pctOf(au.inspecionados,au.placasVrid),'');
-  {const ap=AUD.filter(r=>r[7]==='Aprovada').length, rp=AUD.filter(r=>r[7]==='Reprovada').length, ss=AUD.length-ap-rp;
-   kpiCard(el('kpisA'),'g','Aprovadas',ap.toLocaleString('pt-BR'),pctOf(ap,ap+rp)+' das com situação');
-   kpiCard(el('kpisA'),'r','Reprovadas',rp.toLocaleString('pt-BR'),pctOf(rp,ap+rp)+(ss?' • '+ss+' sem situação':''));}
-  if(chCov)chCov.destroy();
-  chCov=new Chart(el('chCov'),{type:'doughnut',data:{labels:['Só pré-viagem','Ambos','Só auditor'],
-    datasets:[{data:[cov.only_pre||0,cov.both||0,cov.only_aud||0],backgroundColor:['#2563eb','#16a34a','#FF9900'],borderWidth:2,borderColor:'#fff'}]},
-    options:{responsive:true,maintainAspectRatio:false,cutout:'55%',plugins:{legend:{position:'bottom',labels:{boxWidth:12}},
-      datalabels:{display:(ctx)=>ctx.dataset.data[ctx.dataIndex]>0,color:'#fff',font:{weight:'bold',size:11},formatter:(v)=>v}}}});
-  const arr=PL.byCarrier.slice(0,15);if(chCovCar)chCovCar.destroy();
-  chCovCar=new Chart(el('chCovCar'),{type:'bar',data:{labels:arr.map(r=>PL.carriers[r[0]]),
-    datasets:[{label:'Pré-viagem',data:arr.map(r=>r[1]),backgroundColor:'#2563eb'},{label:'Auditor',data:arr.map(r=>r[2]),backgroundColor:'#FF9900'}]},
-    options:{indexAxis:'y',responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'bottom',labels:{boxWidth:12}},
-      datalabels:{display:(ctx)=>ctx.dataset.data[ctx.dataIndex]>0,anchor:'end',align:'right',color:'#374151',font:{weight:'bold',size:9},formatter:(v)=>v}},scales:{x:{beginAtZero:true}}}});
-  renderSemCad();
-  renderMiguelDaily();
-  drawAudTable();
-}
-// Auditorias realizadas por dia (contagem diária + filtro de período)
-const MIGUEL_DIAS=AUD.filter(r=>String(r[3]||'').trim().toLowerCase().includes('miguel de sousa'))
-  .map(r=>String(r[4]||'').slice(0,10)).filter(s=>/^\d{4}-\d{2}-\d{2}$/.test(s));
-let chMg;
-function mgAddDays(iso,d){const dt=new Date(iso+'T00:00:00');dt.setDate(dt.getDate()+d);return dt.toISOString().slice(0,10);}
-function mgEachDay(from,to){const out=[];let d=from,g=0;while(d<=to&&g<400){out.push(d);d=mgAddDays(d,1);g++;}return out;}
-function mgPeriodo(){
-  if(!MIGUEL_DIAS.length)return[null,null];
-  const maxd=MIGUEL_DIAS.reduce((a,b)=>a>b?a:b),mind=MIGUEL_DIAS.reduce((a,b)=>a<b?a:b);
-  const mode=el('mgRange').value;
-  if(mode==='custom')return[el('mgFrom').value||mind, el('mgTo').value||maxd];
-  if(mode==='all')return[mind,maxd];
-  return[mgAddDays(maxd,-(+mode-1)),maxd];
-}
-function renderMiguelDaily(){
-  if(!el('chMg'))return;
-  let [from,to]=mgPeriodo();
-  if(!from){el('mgCount').textContent='sem dados';if(chMg){chMg.destroy();chMg=null;}return;}
-  if(from>to){const t=from;from=to;to=t;}
-  el('mgFrom').value=from;el('mgTo').value=to;
-  const cnt={};MIGUEL_DIAS.forEach(d=>{if(d>=from&&d<=to)cnt[d]=(cnt[d]||0)+1;});
-  const days=mgEachDay(from,to),data=days.map(d=>cnt[d]||0),total=data.reduce((a,b)=>a+b,0);
-  const labels=days.map(d=>d.slice(8,10)+'/'+d.slice(5,7));
-  el('mgCount').textContent=`${total.toLocaleString('pt-BR')} inspeções • ${days.length} dia(s) • média ${(days.length?total/days.length:0).toFixed(1)}/dia`;
-  el('cwMg').style.height=Math.max(240,Math.min(400,days.length*26+90))+'px';
-  if(chMg)chMg.destroy();
-  chMg=new Chart(el('chMg'),{type:'bar',data:{labels,datasets:[{label:'Auditorias',data,backgroundColor:'#FF9900'}]},
-    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},
-      datalabels:{display:true,anchor:'end',align:'top',color:'#374151',font:{weight:'bold',size:10},formatter:(v)=>v||''}},
-      scales:{y:{beginAtZero:true,ticks:{precision:0}}}}});
-}
-if(el('mgRange')){
+  el('auCsv').onclick=()=>{const h=['Placa','Cadastro','Tipo','Transportadora','Data','Situação','Motivo da reprovação'];const L=[h.join(';')];
+    auRows.forEach(a=>L.push([a.p,a.sc?'Não cadastrado':'Cadastrado',a.tipo,a.cod,a.dt,a.sit,a.nn>0?a.mot:''].map(x=>'"'+String(x==null?'':x).replace(/"/g,'""')+'"').join(';')));dl(L.join('\n'),'inspecoes_auditor.csv');};
   el('mgRange').addEventListener('change',renderMiguelDaily);
   el('mgFrom').addEventListener('change',()=>{el('mgRange').value='custom';renderMiguelDaily();});
   el('mgTo').addEventListener('change',()=>{el('mgRange').value='custom';renderMiguelDaily();});
+})();
+// filtros comuns (data/semana/mês/transportadora/placa-VRID) para auditoria, pré-viagem e viagens
+function auFiltros(){
+  const f={de:el('auFrom').value,ate:el('auTo').value,w:el('auWeek').value,m:el('auMonth').value,cs:msSet(el('auCarrier')),
+    sit:el('auSit').value,cad:el('auCad').value,q:npl(el('auSearch').value)};
+  f.qPl=null; if(f.q){const pl=new Set();AU_TRIP.forEach(t=>{if(t.vr.includes(f.q))pl.add(t.np)});f.qPl=pl;}
+  f.base=x=>{if(f.de&&x.d<f.de)return false;if(f.ate&&x.d>f.ate)return false;
+    if(f.w&&x.w!==f.w)return false;if(f.m&&x.m!==f.m)return false;
+    const cs=x.cods||[x.cod];if(f.cs&&!cs.some(c=>f.cs.has(c)))return false;
+    if(f.q&&!(x.np.includes(f.q)||(x.vr&&x.vr.includes(f.q))||f.qPl.has(x.np)))return false;return true;};
+  return f;
 }
-// Melhoria 1: veiculos SEM CADASTRO (placa ficticia ASDFG)
-const SC=D.semCad||{total:0,placas:0,nok:0,rows:[]};
-function renderSemCad(){
-  const p=el('scPanel');if(!p)return;
-  if(!SC.total){p.style.display='none';return;}
-  p.style.display='';
-  el('scCount').textContent=`${SC.total} inspeç${SC.total===1?'ão':'ões'} • ${SC.placas} placa(s) identificada(s) • ${SC.semPlaca||0} não identificada(s) • ${SC.nok} com item reprovado`;
-  const tb=el('scBody');tb.innerHTML='';
-  SC.rows.forEach(r=>{const nok=r[5]||[];const tr=document.createElement('tr');
-    tr.innerHTML=`<td>${esc(r[0])}</td><td>${esc(r[1])}</td><td>${esc(r[2])}</td><td><b style="${/^não identificada/.test(r[3])?'color:#b45309':''}">${esc(r[3]||'—')}</b></td><td>${esc(r[4])}</td>`+
-      `<td>${sitTag(r[7])}</td><td class="${nok.length?'an2':'an1'}">${nok.length?esc(nok.join(', ')):'—'}</td>`+
-      `<td class="wrapc" style="white-space:pre-wrap;color:#6b7280">${esc(r[6])}</td>`;
-    tb.appendChild(tr);});
-}
-function drawAudTable(){
-  const c=el('auCarrier').value,m=el('auMonth').value,q=el('auSearch').value.trim().toUpperCase();
-  auRows=AUD.filter(r=>{if(c&&r[2]!==c)return false;if(m&&isoMonth(r[4])!==m)return false;
-    if(q){const hay=(r[0]+' '+r[1]+' '+r[2]+' '+r[3]+' '+r[6]+' '+(r[7]||'')).toUpperCase();if(!hay.includes(q))return false;}return true;});
+function renderAud(){
+  const f=auFiltros();AUF=f;
+  auRows=AUD.filter(a=>{if(!f.base(a))return false;
+    if(f.sit&&(f.sit==='-'?(a.sit==='Aprovada'||a.sit==='Reprovada'):a.sit!==f.sit))return false;
+    if(f.cad!==''&&(a.sc?'0':'1')!==f.cad)return false;return true;});
+  const pre=AU_PRE.filter(f.base), trips=AU_TRIP.filter(f.base);
+  const audPl=new Set(auRows.filter(a=>!a.ni).map(a=>a.np)), prePl=new Set(pre.map(x=>x.np)), vrPl=new Set(trips.map(x=>x.np));
+  const ap=auRows.filter(a=>a.sit==='Aprovada').length, rp=auRows.filter(a=>a.sit==='Reprovada').length, ss=auRows.length-ap-rp, nc=auRows.filter(a=>a.sc).length;
+  el('kpisA').innerHTML='';
+  kpiCard(el('kpisA'),'total','Inspeções de auditoria',auRows.length.toLocaleString('pt-BR'),'no período filtrado');
+  kpiCard(el('kpisA'),'b','Placas inspecionadas',audPl.size.toLocaleString('pt-BR'),'placas distintas');
+  kpiCard(el('kpisA'),'a','Placas c/ VRID',vrPl.size.toLocaleString('pt-BR'),'viagens no período filtrado');
+  kpiCard(el('kpisA'),'g','Cobertura',pctOf(audPl.size,vrPl.size),'placas inspecionadas ÷ placas c/ VRID');
+  kpiCard(el('kpisA'),'g','Aprovadas',ap.toLocaleString('pt-BR'),pctOf(ap,ap+rp)+' das com situação');
+  kpiCard(el('kpisA'),'r','Reprovadas',rp.toLocaleString('pt-BR'),pctOf(rp,ap+rp)+(ss?' • '+ss+' sem situação':''));
+  kpiCard(el('kpisA'),'r','Não cadastrados',nc.toLocaleString('pt-BR'),'placa fora da base de equipamentos');
+  let both=0;audPl.forEach(p=>{if(prePl.has(p))both++});
+  if(chCov)chCov.destroy();
+  chCov=new Chart(el('chCov'),{type:'doughnut',data:{labels:['Só pré-viagem','Ambos','Só auditor'],
+    datasets:[{data:[prePl.size-both,both,audPl.size-both],backgroundColor:['#2563eb','#16a34a','#FF9900'],borderWidth:2,borderColor:'#fff'}]},
+    options:{responsive:true,maintainAspectRatio:false,cutout:'55%',plugins:{legend:{position:'bottom',labels:{boxWidth:12}},
+      datalabels:{display:(ctx)=>ctx.dataset.data[ctx.dataIndex]>0,color:'#fff',font:{weight:'bold',size:11},formatter:(v)=>v.toLocaleString('pt-BR')}}}});
+  const by={};const add=(c,k,p)=>{(by[c]=by[c]||[new Set(),new Set()])[k].add(p)};
+  pre.forEach(x=>x.cods.forEach(c=>{if(!f.cs||f.cs.has(c))add(c,0,x.np)}));
+  auRows.forEach(a=>{if(!a.ni)a.cods.forEach(c=>{if(!f.cs||f.cs.has(c))add(c,1,a.np)})});
+  const arr=Object.entries(by).map(([c,v])=>[c,v[0].size,v[1].size]).sort((a,b)=>(b[1]+b[2])-(a[1]+a[2])).slice(0,15);
+  if(chCovCar)chCovCar.destroy();
+  chCovCar=new Chart(el('chCovCar'),{type:'bar',data:{labels:arr.map(r=>r[0]),
+    datasets:[{label:'Pré-viagem',data:arr.map(r=>r[1]),backgroundColor:'#2563eb'},{label:'Auditor',data:arr.map(r=>r[2]),backgroundColor:'#FF9900'}]},
+    options:{indexAxis:'y',responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'bottom',labels:{boxWidth:12}},
+      datalabels:{display:(ctx)=>ctx.dataset.data[ctx.dataIndex]>0,anchor:'end',align:'right',color:'#374151',font:{weight:'bold',size:9},formatter:(v)=>v}},scales:{x:{beginAtZero:true,grace:'8%'}}}});
+  renderMiguelDaily();
   paintAud();
+}
+// Auditorias realizadas por dia (com os filtros do topo)
+let chMg;
+function mgAddDays(iso,d){const dt=new Date(iso+'T12:00:00Z');dt.setUTCDate(dt.getUTCDate()+d);return dt.toISOString().slice(0,10);}
+function mgEachDay(from,to){const out=[];let d=from,g=0;while(d<=to&&g<400){out.push(d);d=mgAddDays(d,1);g++;}return out;}
+function renderMiguelDaily(){
+  if(!el('chMg'))return;
+  const dias=auRows.map(a=>a.d).filter(s=>/^\d{4}-\d{2}-\d{2}$/.test(s));
+  if(!dias.length){el('mgCount').textContent='sem inspeções no filtro';if(chMg){chMg.destroy();chMg=null;}return;}
+  const maxd=dias.reduce((a,b)=>a>b?a:b),mind=dias.reduce((a,b)=>a<b?a:b),mode=el('mgRange').value;
+  let from,to;
+  if(mode==='custom'){from=el('mgFrom').value||mind;to=el('mgTo').value||maxd;}
+  else if(mode==='all'){from=mind;to=maxd;}
+  else{from=mgAddDays(maxd,-(+mode-1));to=maxd;}
+  if(from>to){const t=from;from=to;to=t;}
+  el('mgFrom').value=from;el('mgTo').value=to;
+  const cnt={};dias.forEach(d=>{if(d>=from&&d<=to)cnt[d]=(cnt[d]||0)+1;});
+  const days=mgEachDay(from,to),data=days.map(d=>cnt[d]||0),total=data.reduce((a,b)=>a+b,0);
+  el('mgCount').textContent=`${total.toLocaleString('pt-BR')} inspeções • ${days.length} dia(s) • média ${(days.length?total/days.length:0).toFixed(1)}/dia`;
+  el('cwMg').style.height='300px';
+  if(chMg)chMg.destroy();
+  chMg=new Chart(el('chMg'),{type:'bar',data:{labels:days.map(d=>d.slice(8,10)+'/'+d.slice(5,7)),datasets:[{label:'Auditorias',data,backgroundColor:'#FF9900'}]},
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},
+      datalabels:{display:days.length<=45,anchor:'end',align:'top',color:'#374151',font:{weight:'bold',size:10},formatter:(v)=>v||''}},
+      scales:{y:{beginAtZero:true,ticks:{precision:0}}}}});
 }
 function sitTag(s){return s==='Aprovada'?'<span class="an1" style="font-weight:700">Aprovada</span>':s==='Reprovada'?'<span class="an2" style="font-weight:700">Reprovada</span>':'<span style="color:#94a3b8">—</span>'}
 function paintAud(){const tb=el('tbodyAu');tb.innerHTML='';
-  auRows.slice(auPage*PP,auPage*PP+PP).forEach(r=>{const tr=document.createElement('tr');
-    tr.innerHTML=`<td>${esc(r[0])}</td><td>${esc(r[1])}</td><td>${esc(r[2])}</td><td>${esc(r[3])}</td><td>${esc(r[4])}</td><td>${sitTag(r[7])}</td><td class="${r[5]>0?'an2':'an1'}">${r[5]>0?esc(r[6]):'—'}</td>`;
+  auRows.slice(auPage*PP,auPage*PP+PP).forEach(a=>{const tr=document.createElement('tr');if(a.sc)tr.className='row-sc';
+    const cad=a.sc?'<span class="cad-no">⚠ Não cadastrado</span>':'<span class="cad-ok">✓ Cadastrado</span>';
+    tr.innerHTML=`<td><b style="${a.ni?'color:#b45309':''}">${esc(a.p)}</b></td><td>${cad}</td><td>${esc(a.tipo)}</td><td>${esc(a.cod)}</td><td>${esc(a.dt)}</td><td>${sitTag(a.sit)}</td><td class="${a.nn>0?'an2':'an1'}">${a.nn>0?esc(a.mot):'—'}</td>`;
     tb.appendChild(tr);});
   el('auCount').textContent=auRows.length.toLocaleString('pt-BR')+' inspeções';
   const pages=Math.max(1,Math.ceil(auRows.length/PP));el('auInfo').textContent=`Página ${auPage+1} de ${pages}`;el('auPrev').disabled=auPage===0;el('auNext').disabled=(auPage+1)>=pages;}
 
-// ================= ABA DOCUMENTOS =================
-let chDoc,pPage=0,pRows=[];
-(function(){const s=el('pCarrier');if(!s)return;opt(s,'','Todas');PL.carriers.map((c,i)=>[c,i]).sort((a,b)=>a[0].localeCompare(b[0])).forEach(([c,i])=>opt(s,i,c));})();
-if(el('pCarrier')){el('pCarrier').addEventListener('change',()=>{pPage=0;renderDocTables()});el('pSearch').addEventListener('input',()=>{pPage=0;renderDocTables()});
-  el('pReset').onclick=()=>{el('pCarrier').value='';el('pSearch').value='';pPage=0;renderDocTables()};
+// ================= ABA DOCUMENTOS (revisada 01/12/2026) =================
+// D.docs.veic.rows = [placa, código, tipo, docs...] · D.docs.cond.rows = [nome, código, cargo, id, docs...]
+// situação: 0 N/A (não cobrado) · 1 OK · 2 RV · 3 NOK
+const DOCS=D.docs||{veic:{docs:[],rows:[]},cond:{docs:[],rows:[]}};
+const DV_=DOCS.veic||{docs:[],rows:[]}, DC_=DOCS.cond||{docs:[],rows:[]};
+const NV=DV_.docs.length, NC=DC_.docs.length, STL=['—','OK','RV','NOK'], STC=['','an1','dv-rv','an2'];
+const DOC_ITENS=DV_.rows.map(r=>({t:'v',id:'V'+r[0],nm:r[0],cod:r[1],sub:r[2],st:r.slice(3,3+NV),ins:r.slice(3+NV)}))
+  .concat(DC_.rows.map(r=>({t:'c',id:'C'+r[3],nm:r[0],cod:r[1],sub:r[2],st:r.slice(4,4+NC),ins:[]})));
+DOC_ITENS.forEach(x=>{x.cob=x.st.filter(v=>v>0).length;x.pend=x.st.some(v=>v>1);x.allok=x.cob>0&&!x.pend});
+let chDocV,chDocC,pPage=0,pRows=[];
+(function(){if(!el('pCarrier'))return;
+  const cs=[...new Set(DOC_ITENS.map(x=>x.cod))].sort((a,b)=>a.localeCompare(b));msel(el('pCarrier'),cs.map(c=>[c,c]));
+  ['pCarrier','pTipo','pSit'].forEach(i=>el(i).addEventListener('change',()=>{pPage=0;renderDoc()}));
+  el('pSearch').addEventListener('input',()=>{pPage=0;renderDoc()});
+  el('pReset').onclick=()=>{['pCarrier','pTipo','pSit','pSearch'].forEach(i=>el(i).value='');pPage=0;renderDoc()};
   el('pPrev').onclick=()=>{if(pPage>0){pPage--;drawDocDetail()}};el('pNext').onclick=()=>{if((pPage+1)*PP<pRows.length){pPage++;drawDocDetail()}};
-  el('pCsvCar').onclick=plcCsvCar; el('pCsv').onclick=plcCsvPlaca;}
+  el('pCsvCar').onclick=plcCsvCar; el('pCsv').onclick=plcCsvPlaca;})();
+function docFiltro(){const cs=msSet(el('pCarrier')),t=el('pTipo').value,si=el('pSit').value,q=el('pSearch').value.trim().toUpperCase();
+  return DOC_ITENS.filter(x=>{if(cs&&!cs.has(x.cod))return false;if(t&&x.t!==t)return false;
+    if(si==='ok'&&!x.allok)return false;if(si==='pend'&&!x.pend)return false;
+    if(q&&!String(x.nm).toUpperCase().includes(q))return false;return true;});}
+function docUnicos(rows,t){const m=new Map();rows.forEach(x=>{if(x.t===t&&!m.has(x.id))m.set(x.id,x)});return [...m.values()];}
+function docCont(lista,n){const c=[...Array(n)].map(()=>[0,0,0,0]);lista.forEach(x=>x.st.forEach((v,j)=>c[j][v]++));return c;}
+function pctTd(ok,rv,nk){const tot=ok+rv+nk;if(!tot)return '<td style="color:#94a3b8">—</td>';const p=ok/tot*100;
+  const col=p>=80?'#15803d':(p>=50?'#b45309':'#b91c1c');
+  return `<td style="color:${col};font-weight:700;cursor:help" title="${ok.toLocaleString('pt-BR')} OK de ${tot.toLocaleString('pt-BR')} cobrados · RV ${rv.toLocaleString('pt-BR')} · NOK ${nk.toLocaleString('pt-BR')}">${p.toFixed(1).replace('.',',')}%</td>`;}
+function docChart(old,canvas,labels,c){if(old)old.destroy();
+  return new Chart(el(canvas),{type:'bar',data:{labels,datasets:[{label:'OK',data:c.map(x=>x[1]),backgroundColor:'#16a34a'},
+    {label:'RV (reprovado)',data:c.map(x=>x[2]),backgroundColor:'#f59e0b'},{label:'NOK (NOK + NO + PV)',data:c.map(x=>x[3]),backgroundColor:'#dc2626'}]},
+    options:{indexAxis:'y',responsive:true,maintainAspectRatio:false,scales:{x:{stacked:true,beginAtZero:true},y:{stacked:true}},
+      plugins:{legend:{position:'bottom',labels:{boxWidth:12}},datalabels:stackLabels(),
+        tooltip:{callbacks:{footer:(it)=>{const k=it[0].dataIndex,t=c[k][1]+c[k][2]+c[k][3];return t?('OK: '+(c[k][1]/t*100).toFixed(1).replace('.',',')+'% dos cobrados'):''}}}}}});}
 function renderDoc(){
-  const d=PL.doc;el('kpisD').innerHTML='';
-  kpiCard(el('kpisD'),'total','Placas no prontuário',(d.total_placas||0).toLocaleString('pt-BR'),'');
-  kpiCard(el('kpisD'),'g','Com depósito (≥1 doc OK)',(R.documentacao.comDeposito||0).toLocaleString('pt-BR'),pctOf(R.documentacao.comDeposito,d.total_placas));
-  kpiCard(el('kpisD'),'b','CRLV em dia',(d.ok[0]||0).toLocaleString('pt-BR'),pctOf(d.ok[0],d.total_placas));
-  kpiCard(el('kpisD'),'a','Preventiva em dia',(d.ok[d.ok.length-1]||0).toLocaleString('pt-BR'),pctOf(d.ok[d.ok.length-1],d.total_placas));
-  if(chDoc)chDoc.destroy();
-  chDoc=new Chart(el('chDoc'),{type:'bar',data:{labels:d.types,
-    datasets:[{label:'Em dia (OK)',data:d.ok,backgroundColor:'#16a34a'},{label:'Pendente / não OK',data:d.no,backgroundColor:'#dc2626'}]},
-    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'bottom',labels:{boxWidth:12}},
-      datalabels:{display:(ctx)=>ctx.dataset.data[ctx.dataIndex]>0,anchor:'end',align:'top',color:'#374151',font:{weight:'bold',size:10},formatter:(v)=>v}},scales:{y:{beginAtZero:true}}}});
-  renderDocTables();
-}
-function plcCarFilter(){const ci=el('pCarrier').value===''?-1:+el('pCarrier').value,q=el('pSearch').value.trim().toUpperCase();
-  return PL.doc.byCarrier.filter(r=>{if(ci>=0&&r[0]!==ci)return false;if(q&&!(PL.carriers[r[0]]||'').toUpperCase().includes(q))return false;return true;});}
-function renderDocTables(){
-  const th=el('theadPCar');const cols=['Transportadora','Placas'].concat(PL.doc.types.map(t=>t+' OK'));
-  th.innerHTML='<tr>'+cols.map(c=>`<th>${esc(c)}</th>`).join('')+'</tr>';
-  const rows=plcCarFilter();const tb=el('tbodyPCar');tb.innerHTML='';
-  rows.forEach(r=>{const tds=[`<td>${esc(PL.carriers[r[0]])}</td>`,`<td>${r[1].toLocaleString('pt-BR')}</td>`]
-    .concat(PL.doc.types.map((t,j)=>`<td>${(r[2+j]||0).toLocaleString('pt-BR')}</td>`));
-    const tr=document.createElement('tr');tr.innerHTML=tds.join('');tb.appendChild(tr);});
-  el('pCarCount').textContent=rows.length.toLocaleString('pt-BR')+' transportadoras';
-  const ci=el('pCarrier').value===''?-1:+el('pCarrier').value,q=el('pSearch').value.trim().toUpperCase();
-  pRows=PL.doc.rows.filter(r=>{if(ci>=0&&r[1]!==ci)return false;
-    if(q&&!((r[0]||'').toUpperCase().includes(q)||(PL.carriers[r[1]]||'').toUpperCase().includes(q)))return false;return true;});
+  const rows=docFiltro(), V=docUnicos(rows,'v'), C=docUnicos(rows,'c');
+  const cv=docCont(V,NV), cc=docCont(C,NC);
+  const sumOk=c=>c.reduce((a,x)=>a+x[1],0), sumCob=c=>c.reduce((a,x)=>a+x[1]+x[2]+x[3],0);
+  el('kpisD').innerHTML='';
+  kpiCard(el('kpisD'),'total','Veículos',V.length.toLocaleString('pt-BR'),'no prontuário');
+  kpiCard(el('kpisD'),'g','Veículos com todos os docs OK',V.filter(x=>x.allok).length.toLocaleString('pt-BR'),pctOf(V.filter(x=>x.allok).length,V.filter(x=>x.cob).length)+' dos com doc cobrado');
+  kpiCard(el('kpisD'),'b','Docs de veículos OK',pctOf(sumOk(cv),sumCob(cv)),sumOk(cv).toLocaleString('pt-BR')+' de '+sumCob(cv).toLocaleString('pt-BR')+' cobrados');
+  kpiCard(el('kpisD'),'total','Condutores',C.length.toLocaleString('pt-BR'),'no prontuário');
+  kpiCard(el('kpisD'),'g','Condutores com todos os docs OK',C.filter(x=>x.allok).length.toLocaleString('pt-BR'),pctOf(C.filter(x=>x.allok).length,C.filter(x=>x.cob).length)+' dos com doc cobrado');
+  kpiCard(el('kpisD'),'b','Docs de condutores OK',pctOf(sumOk(cc),sumCob(cc)),sumOk(cc).toLocaleString('pt-BR')+' de '+sumCob(cc).toLocaleString('pt-BR')+' cobrados');
+  el('cwDocV').style.height=Math.max(200,NV*48+90)+'px';el('cwDocC').style.height=Math.max(200,NC*48+90)+'px';
+  chDocV=docChart(chDocV,'chDocV',DV_.docs,cv); chDocC=docChart(chDocC,'chDocC',DC_.docs,cc);
+  // por transportadora (cada linha conta para a sua transportadora)
+  const by={};rows.forEach(x=>{const o=by[x.cod]=by[x.cod]||{v:new Set(),c:new Set(),sv:[...Array(NV)].map(()=>[0,0,0,0]),sc:[...Array(NC)].map(()=>[0,0,0,0])};
+    if(x.t==='v'){o.v.add(x.id);x.st.forEach((v,j)=>o.sv[j][v]++);}else{o.c.add(x.id);x.st.forEach((v,j)=>o.sc[j][v]++);}});
+  el('theadPCar').innerHTML=`<tr><th class="grp"></th><th class="grp gv gsep" colspan="${NV+1}">VEÍCULOS</th><th class="grp gc gsep" colspan="${NC+1}">CONDUTORES</th></tr>`+
+    '<tr><th>Transportadora</th><th class="gsep">Veículos</th>'+DV_.docs.map(d=>`<th>${esc(d)}</th>`).join('')+'<th class="gsep">Condutores</th>'+DC_.docs.map(d=>`<th>${esc(d)}</th>`).join('')+'</tr>';
+  const tb=el('tbodyPCar');tb.innerHTML='';
+  PCAR=Object.entries(by).sort((a,b)=>a[0].localeCompare(b[0]));
+  PCAR.forEach(([c,o])=>{const tr=document.createElement('tr');
+    tr.innerHTML=`<td><b>${esc(c)}</b></td><td class="gsep">${o.v.size.toLocaleString('pt-BR')}</td>`+o.sv.map(x=>pctTd(x[1],x[2],x[3])).join('')+
+      `<td class="gsep">${o.c.size.toLocaleString('pt-BR')}</td>`+o.sc.map(x=>pctTd(x[1],x[2],x[3])).join('');tb.appendChild(tr);});
+  el('pCarCount').textContent=PCAR.length.toLocaleString('pt-BR')+' transportadoras';
+  pRows=rows.slice().sort((a,b)=>a.cod.localeCompare(b.cod)||(a.t<b.t?1:a.t>b.t?-1:0)||String(a.nm).localeCompare(b.nm));
+  el('theadP').innerHTML=`<tr><th class="grp" colspan="4"></th><th class="grp gv gsep" colspan="${NV}">DOCUMENTOS DO VEÍCULO</th><th class="grp gc gsep" colspan="${NC}">DOCUMENTOS DO CONDUTOR</th></tr>`+
+    '<tr><th>Cadastro</th><th>Placa / Condutor</th><th>Transportadora</th><th>Tipo / Cargo</th>'+
+    DV_.docs.map((d,j)=>`<th${j===0?' class="gsep"':''}>${esc(d)}</th>`).join('')+DC_.docs.map((d,j)=>`<th${j===0?' class="gsep"':''}>${esc(d)}</th>`).join('')+'</tr>';
   drawDocDetail();
 }
-function sitCell(v){const u=(v||'').toUpperCase();const cl=u==='OK'?'an1':(u===''||u==='N/A'?'':'an2');return `<td class="${cl}">${esc(v||'—')}</td>`;}
+let PCAR=[];
+function stTd(v,j){const g=j===0?' gsep':'';return v==null?`<td class="${g}"></td>`:`<td class="${STC[v]}${g}" style="font-weight:${v>0?700:400}">${STL[v]}</td>`;}
 function drawDocDetail(){const tb=el('tbodyP');tb.innerHTML='';
-  pRows.slice(pPage*PP,pPage*PP+PP).forEach(r=>{const tr=document.createElement('tr');
-    tr.innerHTML=`<td>${esc(r[0])}</td><td>${esc(PL.carriers[r[1]])}</td><td>${esc(r[2])}</td>`+
-      sitCell(r[3])+sitCell(r[4])+sitCell(r[5])+sitCell(r[6])+sitCell(r[7])+sitCell(r[8])+sitCell(r[9]);
+  pRows.slice(pPage*PP,pPage*PP+PP).forEach(x=>{const tr=document.createElement('tr');
+    const vd=x.t==='v'?x.st:[...Array(NV)].map(()=>null), cd=x.t==='c'?x.st:[...Array(NC)].map(()=>null);
+    tr.innerHTML=`<td>${x.t==='v'?'Veículo':'Condutor'}</td><td><b>${esc(x.nm)}</b></td><td>${esc(x.cod)}</td><td>${esc(x.sub)}</td>`+
+      vd.map(stTd).join('')+cd.map(stTd).join('');
     tb.appendChild(tr);});
-  el('pCount').textContent=pRows.length.toLocaleString('pt-BR')+' placas';
+  el('pCount').textContent=pRows.length.toLocaleString('pt-BR')+' linhas';
   const pages=Math.max(1,Math.ceil(pRows.length/PP));el('pInfo').textContent=`Página ${pPage+1} de ${pages}`;el('pPrev').disabled=pPage===0;el('pNext').disabled=(pPage+1)>=pages;}
-function plcCsvCar(){const rows=plcCarFilter();const h=['Transportadora','Placas'].concat(PL.doc.types.map(t=>t+' OK'));const L=[h.join(';')];
-  rows.forEach(r=>L.push([PL.carriers[r[0]],r[1]].concat(PL.doc.types.map((t,j)=>r[2+j]||0)).map(x=>'"'+String(x).replace(/"/g,'""')+'"').join(';')));
+function plcCsvCar(){const h=['Transportadora','Veículos'].concat(DV_.docs.map(d=>d+' % OK'),['Condutores'],DC_.docs.map(d=>d+' % OK'));const L=[h.join(';')];
+  const pc=x=>{const t=x[1]+x[2]+x[3];return t?(x[1]/t*100).toFixed(1).replace('.',','):''};
+  PCAR.forEach(([c,o])=>L.push([c,o.v.size].concat(o.sv.map(pc),[o.c.size],o.sc.map(pc)).map(x=>'"'+String(x).replace(/"/g,'""')+'"').join(';')));
   dl(L.join('\n'),'documentos_por_transportadora.csv');}
-function plcCsvPlaca(){const h=['Placa','Transportadora','Tipo','CRLV','CRV','Cod Operacao','Nota Fiscal','Preventiva','Insp Seguranca','Pre Uso'];const L=[h.join(';')];
-  pRows.forEach(r=>L.push([r[0],PL.carriers[r[1]],r[2],r[3],r[4],r[5],r[6],r[7],r[8],r[9]].map(x=>'"'+String(x==null?'':x).replace(/"/g,'""')+'"').join(';')));
-  dl(L.join('\n'),'placas_documentos.csv');}
+function plcCsvPlaca(){const h=['Cadastro','Placa / Condutor','Transportadora','Tipo / Cargo'].concat(DV_.docs,DC_.docs);const L=[h.join(';')];
+  pRows.forEach(x=>{const vd=x.t==='v'?x.st.map(v=>STL[v]):DV_.docs.map(()=>''),cd=x.t==='c'?x.st.map(v=>STL[v]):DC_.docs.map(()=>'');
+    L.push([x.t==='v'?'Veículo':'Condutor',x.nm,x.cod,x.sub].concat(vd,cd).map(v=>'"'+String(v==null?'':v).replace(/"/g,'""')+'"').join(';'));});
+  dl(L.join('\n'),'documentos_detalhe.csv');}
 
 // ================= ABA 6 (COMBUSTÍVEL) =================
 const FU=D.fuel||{carriers:[],cats:['Diesel','Biometano','Elétrico','Sem informação'],dist:[0,0,0,0],total:0,flagSim:{},byCarrier:[],rows:[]};
