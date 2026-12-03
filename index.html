@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Farol de Inspeção Pré-Viagem — Amazon</title>
+<title>Gestão Frota Legal - Amazon</title>
 <style>
   :root{
     --navy:#232F3E; --orange:#FF9900;
@@ -169,6 +169,8 @@
   .tab.tab-adm{background:#3b2f14;color:#fcd9a0}
   .tab.tab-adm.active{background:var(--bg);color:var(--navy)}
   body.is-carrier .tab-adm{display:none}
+  /* Placas Ativas (03/12/2026): só Admin Demarco e Amazon */
+  body.is-carrier .tab-at,body.is-carrier #view-ativas{display:none!important}
   .ac-grid{display:grid;grid-template-columns:380px minmax(0,1fr);gap:16px;align-items:start}
   .ac-grid>*{min-width:0}
   #view-usuarios td{vertical-align:middle}
@@ -220,7 +222,7 @@
   <div class="lg-box">
     <div class="lg-side">
       <div class="lg-brand">Demarco · Frota Legal</div>
-      <div class="lg-title">Farol de Inspeção Pré-Viagem <span>• Amazon</span></div>
+      <div class="lg-title">Gestão Frota Legal <span>- Amazon</span></div>
       <div class="lg-txt">Portal das transportadoras parceiras. Acompanhe a aderência do checklist pré-viagem, as anomalias, as auditorias e a documentação da sua frota.</div>
       <ul class="lg-list">
         <li><span class="lg-dot">1</span><span><b>Aderente</b> = checklist até 12h antes da viagem · <b>fora do prazo</b> = 12 a 24h · acima de 24h ou depois da viagem = <b>sem inspeção</b>.</span></li>
@@ -243,7 +245,7 @@
 </div>
 
 <header>
-  <div class="title">Farol de Inspeção Pré-Viagem <span>• Amazon</span></div>
+  <div class="title">Gestão Frota Legal <span>- Amazon</span></div>
   <div class="sub" id="hsub"></div>
   <div class="scope" id="scope"></div>
   <div class="tabs">
@@ -254,6 +256,7 @@
     <button class="tab" data-tab="semvrid">Inspeções sem VRID</button>
     <button class="tab" data-tab="div">Divergências</button>
     <button class="tab" data-tab="fuel">Combustível</button>
+    <button class="tab tab-at" data-tab="ativas" id="tabAtivas">Placas Ativas</button>
     <button class="tab tab-adm" data-tab="usuarios" id="tabAcessos">⚙ Acessos</button>
     <button class="tab tab-adm" data-tab="publicar" id="tabPublicar">⬆ Publicar</button>
   </div>
@@ -299,6 +302,7 @@
         </select>
         <label style="font-size:12px;color:#555">Ordenar</label>
         <select id="carSort">
+          <option value="az" selected>A → Z</option>
           <option value="worst">Pior aderência</option>
           <option value="best">Melhor aderência</option>
           <option value="vol">Mais viagens</option>
@@ -541,6 +545,51 @@
   </div>
 </div>
 
+<!-- ============ ABA: PLACAS ATIVAS (só Admin Demarco e Amazon) ============ -->
+<div class="wrap view" id="view-ativas">
+  <div class="filters">
+    <div class="f"><label>Mês</label><select id="atMonth"></select></div>
+    <div class="f"><label>Transportadora</label><select id="atCarrier"></select></div>
+    <div class="f"><label>Origem</label><select id="atOrigem"></select></div>
+    <div class="f"><label>Tipo de veículo</label><select id="atTipo"></select></div>
+    <div class="f"><label>Ordenar transportadoras</label><select id="atSort"><option value="desc">Mais placas</option><option value="asc">Menos placas</option><option value="az">A → Z</option></select></div>
+    <div class="f"><label>Buscar</label><input type="text" id="atSearch" placeholder="placa / transportadora"></div>
+    <button class="btn ghost" id="atReset">Limpar</button>
+    <button class="btn" id="atCsvCar">Baixar CSV (transportadora)</button>
+    <button class="btn" id="atCsv">Baixar CSV (placa)</button>
+  </div>
+  <div class="note"><b>Placas ativas no mês</b> = placas que tiveram pelo menos um <b>checklist de pré-viagem</b> (Pré Uso Motorista) <b>ou um checklist da Auditoria</b> no mês.
+    Conta <b>1 vez por placa por mês</b>; só vale o mês do checklist (não acumula). Veículos inativos entram se fizeram checklist. Ficam fora os tipos VEÍCULO TESTE/TESTE,
+    as placas da DEMARCO e a placa ASDFG; a Auditoria conta a partir de 01/08/2026. Fonte: checklists do Frota Legal (não o Prontuário).
+    <b>Transportadora</b> = a informada no checklist (pelo motorista ou pela Auditoria); sem informação, a do cadastro. Uma transportadora por linha.
+    <i>Placa com checklists de transportadoras diferentes no mês conta em <b>cada</b> uma — a soma por transportadora pode passar do total (os cards usam placa distinta).</i>
+    <b>Mês vigente</b> pode estar incompleto: para medir um mês fechado, escolha-o no filtro Mês.
+    <span style="color:var(--muted)">Aba visível só para Admin Demarco e Amazon.</span></div>
+  <div class="kpis" id="kpisAt"></div>
+  <div class="grid two">
+    <div class="panel"><h3>Evolução mensal — placas ativas</h3><div class="cw"><canvas id="chAtEvo"></canvas></div></div>
+    <div class="panel"><h3>Placas ativas por tipo de veículo</h3><div class="cw"><canvas id="chAtTipo"></canvas></div></div>
+  </div>
+  <div class="grid half">
+    <div class="panel"><h3>Placas ativas por transportadora</h3><div class="cw" id="cwAtCar" style="height:320px"><canvas id="chAtCar"></canvas></div></div>
+    <div class="panel">
+      <div class="tableTop"><h3 style="margin:0">Placas ativas por transportadora</h3><div class="tag" id="atCarCount"></div></div>
+      <div style="overflow:auto;max-height:420px"><table>
+        <thead><tr><th>Transportadora</th><th>Placas ativas</th><th>Com pré-viagem</th><th>Só Auditoria</th><th>% do total</th></tr></thead>
+        <tbody id="tbodyAtCar"></tbody>
+      </table></div>
+    </div>
+  </div>
+  <div class="panel">
+    <div class="tableTop"><h3 style="margin:0">Detalhe por placa</h3><div class="tag" id="atCount"></div></div>
+    <div style="overflow-x:auto"><table>
+      <thead><tr><th>Placa</th><th>Transportadora</th><th>Tipo equip.</th><th>Origem</th><th>Mês</th></tr></thead>
+      <tbody id="tbodyAt"></tbody>
+    </table></div>
+    <div class="pager"><button id="atPrev">◀ Anterior</button><span id="atInfo"></span><button id="atNext">Próxima ▶</button></div>
+  </div>
+</div>
+
 <!-- ============ ABA: ACESSOS (só admin) ============ -->
 <div class="pw-mask" id="pwMask"><div class="pw-box">
   <h3>Trocar minha senha</h3><div class="sub">Use pelo menos 6 caracteres.</div>
@@ -627,14 +676,35 @@
 
   // ---------------- dados: paineis/{chave} (meta) + pacotes/{hash}_{nnn} (gzip em partes) ----------------
   async function gunzip(u8){return new Response(new Blob([u8]).stream().pipeThrough(new DecompressionStream('gzip'))).text();}
-  async function pack(key){
-    if(PK[key]) return PK[key];
-    const m=await db.doc('paineis/'+key).get(); if(!m.exists) return null;
-    const meta=m.data(); const qs=await db.collection('paineis/'+key+'/pacotes').get();
+  // col = 'paineis' (dados de cada transportadora) ou 'ativas' (Placas Ativas: só Admin e Amazon conseguem ler — regras do Firestore)
+  async function pack(key,col){
+    col=col||'paineis'; const ck=(col==='paineis'?'':col+':')+key;
+    if(PK[ck]) return PK[ck];
+    const m=await db.doc(col+'/'+key).get(); if(!m.exists) return null;
+    const meta=m.data(); const qs=await db.collection(col+'/'+key+'/pacotes').get();
     const parts=qs.docs.filter(d=>d.id.startsWith(meta.hash+'_')).sort((a,b)=>a.id<b.id?-1:1).map(d=>d.data().z.toUint8Array());
     if(parts.length!==meta.partes) throw new Error('pacote incompleto ('+parts.length+'/'+meta.partes+')');
     const tot=parts.reduce((s,p)=>s+p.length,0), all=new Uint8Array(tot); let o=0; parts.forEach(p=>{all.set(p,o);o+=p.length});
-    return PK[key]=JSON.parse(await gunzip(all));
+    return PK[ck]=JSON.parse(await gunzip(all));
+  }
+  // Placas Ativas de várias transportadoras: junta no navegador (placa × transportadora × mês; origem = OU dos bits)
+  function juntarAtivas(P){
+    P=P.filter(Boolean); if(!P.length) return null; if(P.length===1) return P[0];
+    const MES={jan:1,fev:2,mar:3,abr:4,mai:5,jun:6,jul:7,ago:8,set:9,out:10,nov:11,dez:12};
+    const mk=m=>{const [a,b]=String(m).split('/');return (+b||0)*100+(MES[String(a).slice(0,3).toLowerCase()]||0)};
+    const months=[...new Set([].concat(...P.map(p=>p.months)))].sort((a,b)=>mk(a)-mk(b));
+    const carriers=[...new Set([].concat(...P.map(p=>p.carriers)))].sort(), tipos=[...new Set([].concat(...P.map(p=>p.tipos)))];
+    const mi=new Map(months.map((x,i)=>[x,i])),ci=new Map(carriers.map((x,i)=>[x,i])),ti=new Map(tipos.map((x,i)=>[x,i])),acc=new Map();
+    P.forEach(p=>p.rows.forEach(r=>{const n=[r[0],ci.get(p.carriers[r[1]]),ti.get(p.tipos[r[2]]),mi.get(p.months[r[3]]),r[4]],k=n[0]+'|'+n[1]+'|'+n[3];
+      const o=acc.get(k); if(o) o[4]|=n[4]; else acc.set(k,n);}));
+    const rows=[...acc.values()];
+    return {months,carriers,tipos,rows,nomes:Object.assign({},...P.map(p=>p.nomes||{})),total:new Set(rows.map(r=>r[0])).size};
+  }
+  async function carregarAtivas(key){
+    if(!SESS||SESS.user.perfil==='transportadora') return null;      // transportadora nunca baixa (e o banco também bloqueia)
+    try{ return key!=='_ALL'&&key.includes('+') ? juntarAtivas(await Promise.all(key.split('+').map(k=>pack(k,'ativas'))))
+                                               : await pack(key,'ativas'); }
+    catch(e){ console.warn('Placas Ativas:',e&&e.message); return null; }
   }
   function carregando(on,txt){let o=$('ldOv');if(!o){o=document.createElement('div');o.id='ldOv';o.style.cssText='position:fixed;inset:0;background:rgba(15,23,42,.45);z-index:2000;display:none;align-items:center;justify-content:center;color:#fff;font:700 15px system-ui';document.body.appendChild(o);}o.textContent=txt||'Carregando dados…';o.style.display=on?'flex':'none';}
 
@@ -723,6 +793,7 @@
       } else dados=await pack(key);
     }catch(e){ carregando(false); throw e; }
     if(!dados){ carregando(false); return false; }
+    dados.ativas=await carregarAtivas(key);
     if(window.Chart&&Chart.instances) Object.values(Chart.instances).forEach(c=>{try{c.destroy()}catch(e){}});
     SNAP.forEach(([id,h])=>{$(id).innerHTML=h});
     document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x.dataset.tab==='farol'));
@@ -742,7 +813,7 @@
     $('ubAsBox').querySelector('label').textContent=adm?'Visualizar como':'Transportadora';
     if(tudo||multi){$('ubAsBox').style.display='flex';$('ubAs').value=[...$('ubAs').options].some(o=>o.value===SESS.view)?SESS.view:$('ubAs').options[0].value;}
     else $('ubAsBox').style.display='none';
-    document.title='Farol Pré-Viagem — '+(adm?'Admin':amz?'Amazon':SESS.view);
+    document.title='Gestão Frota Legal - Amazon'+(adm?' · Admin':amz?'':' · '+SESS.view);
   }
   async function verComo(key){
     if(SESS&&!veTudo(SESS.user)&&!(SESS.opcoes||[]).includes(key)) return;
@@ -964,6 +1035,21 @@
         for(const d of old.docs){ if(!d.id.startsWith(p.hash+'_')){await d.ref.delete();} }
         feitos++; plog('✔ '+k+' ('+p.kb+' KB em '+p.partes.length+' parte(s))');
       }
+      // Placas Ativas: pacotes à parte (ativas/{chave}) — só Admin e Amazon leem
+      const kat=Object.keys(PUB.pacotesAtivas||{}).sort();
+      if(kat.length) plog('Placas Ativas: '+kat.length+' pacote(s)…');
+      try{
+        for(const k of kat){const p=PUB.pacotesAtivas[k];
+          const m=await db.doc('ativas/'+k).get();
+          if(!force&&m.exists&&m.data().hash===p.hash){pulados++;continue;}
+          for(let j=0;j<p.partes.length;j++){
+            await db.doc('ativas/'+k+'/pacotes/'+p.hash+'_'+String(j).padStart(3,'0')).set({z:Blob_.fromUint8Array(b64u8(p.partes[j])),i:j,chave:k});escritas++;}
+          await db.doc('ativas/'+k).set({hash:p.hash,partes:p.partes.length,kb:p.kb,geradoEm:PUB.geradoEm,atualizadoEm:FV.serverTimestamp(),por:SESS.user.email});escritas++;
+          const old=await db.collection('ativas/'+k+'/pacotes').get();
+          for(const d of old.docs){ if(!d.id.startsWith(p.hash+'_')){await d.ref.delete();} }
+          feitos++;}
+        if(kat.length) plog('✔ Placas Ativas ('+kat.length+' pacotes)');
+      }catch(e){ if(/permission|insufficient/i.test(e&&e.message||'')) throw new Error('o banco recusou gravar Placas Ativas — atualize as Regras do Firestore (texto enviado pelo Claude) e publique de novo'); throw e; }
       await db.doc('config/siglas').set({siglas:PUB.siglas,comDados:PUB.comDados,chaves:keys,geradoEm:PUB.geradoEm,publicadoEm:new Date().toISOString(),publicadoPor:SESS.user.email});escritas++;
       pbar(1);plog('Publicação concluída: '+feitos+' pacote(s) atualizado(s), '+pulados+' sem mudança, '+escritas+' gravações no banco.','#86efac');
       Object.keys(PK).forEach(k=>delete PK[k]); await carregarConf(); preencherVerComo(); pubKpis();
@@ -1122,10 +1208,11 @@ function drawWeek(){const L=D.weeks,S=[0,1,2,3].map(()=>L.map(()=>0));filtered.f
 function drawMonth(){const L=D.months,S=[0,1,2,3].map(()=>L.map(()=>0));filtered.forEach(r=>S[r[6]][r[3]]++);if(chM)chM.destroy();chM=stackedBar('chMonth',L,S,false)}
 function drawCarrier(){const map={};filtered.forEach(r=>{(map[r[1]]=map[r[1]]||[0,0,0,0])[r[6]]++});
   let arr=Object.entries(map).map(([i,v])=>{const ev=v[0]+v[1]+v[2];return {name:D.carriers[i],v,tot:v[0]+v[1]+v[2]+v[3],ev,ader:ev>0?v[0]/ev:-1};});
-  const minV=Math.max(0,+((el('carMin')&&el('carMin').value)||0));const sort=(el('carSort')&&el('carSort').value)||'worst';
+  const minV=Math.max(0,+((el('carMin')&&el('carMin').value)||0));const sort=(el('carSort')&&el('carSort').value)||'az';
   arr=arr.filter(a=>a.tot>=minV);
   const wa=a=>a.ader<0?2:a.ader;   // sem avaliaveis vai para o fim na ordem "pior"
-  if(sort==='worst')arr.sort((a,b)=>wa(a)-wa(b)||b.tot-a.tot);
+  if(sort==='az')arr.sort((a,b)=>String(a.name).localeCompare(String(b.name)));
+  else if(sort==='worst')arr.sort((a,b)=>wa(a)-wa(b)||b.tot-a.tot);
   else if(sort==='best')arr.sort((a,b)=>b.ader-a.ader||b.tot-a.tot);
   else if(sort==='vol')arr.sort((a,b)=>b.tot-a.tot);
   else arr.sort((a,b)=>a.tot-b.tot);
@@ -1666,81 +1753,83 @@ function fuelCsvEquip(){const h=['Placa','Transportadora','Tipo equipamento','Co
   fuRows.forEach(r=>L.push([r[0],fuLbl(r[1]),r[2],FU.cats[r[3]]].map(x=>'"'+String(x==null?'':x).replace(/"/g,'""')+'"').join(';')));
   dl(L.join('\n'),'combustivel_por_equipamento.csv');}
 
-// ================= ABA PLACAS ATIVAS (FATURÁVEIS) =================
-// AT.rows = [ident, carrierIdx, tipoIdx, monthIdx, origem] — 1 linha por (placa × transportadora) no mês.
-// origem (bitmask): 1 = pré-viagem (Pré Uso Motorista); 2 = Miguel (auditor); 3 = os dois. Não é acumulado.
-const AT=D.ativas||{months:[],carriers:[],tipos:[],rows:[],total:0};
+// ================= ABA PLACAS ATIVAS (03/12/2026 — só Admin Demarco e Amazon) =================
+// Dados vêm de ativas/{chave} (pacote à parte; transportadora não lê). AT.rows = [placa, cIdx, tipoIdx, mêsIdx, origem]
+// 1 linha por (placa × transportadora × mês). origem (bitmask): 1 = pré-viagem · 2 = Miguel · 3 = os dois.
+const AT=D.ativas||{months:[],carriers:[],tipos:[],rows:[],total:0,nomes:{}};
 let chAtEvo,chAtTipo,chAtCar,atPage=0,atRows=[];
 const ATCOL=['#2563eb','#16a34a','#f59e0b','#dc2626','#64748b','#9333ea','#0891b2','#ca8a04','#be185d','#4f46e5','#0d9488','#7c3aed'];
-function atOrigLabel(o){return o===3?'Pré-viagem + Miguel':(o===2?'Miguel (auditoria)':'Pré-viagem');}
-(function(){const sm=el('atMonth');if(!sm)return;
+function atOrigLabel(o){return o===3?'Pré-viagem + Auditoria':(o===2?'Auditoria':'Pré-viagem');}
+(function(){const sm=el('atMonth');if(!sm||!document.getElementById('atMonth'))return;
   AT.months.forEach((m,i)=>opt(sm,i,m)); if(AT.months.length)sm.value=AT.months.length-1;
-  const sc=el('atCarrier');opt(sc,'','Todas');AT.carriers.map((c,i)=>[c,i]).sort((a,b)=>String(a[0]).localeCompare(b[0])).forEach(([c,i])=>opt(sc,i,c));
-  const st=el('atTipo');opt(st,'','Todos');AT.tipos.map((c,i)=>[c,i]).sort((a,b)=>String(a[0]).localeCompare(b[0])).forEach(([c,i])=>opt(st,i,c));})();
-if(el('atMonth')){['atMonth','atCarrier','atTipo','atSort'].forEach(id=>el(id).addEventListener('change',()=>{atPage=0;renderAtivas()}));
+  msel(el('atCarrier'),AT.carriers.map((c,i)=>[String(i),c]).sort((a,b)=>a[1].localeCompare(b[1])));
+  msel(el('atOrigem'),[['1','Pré-viagem'],['2','Auditoria']]);
+  msel(el('atTipo'),AT.tipos.map((t,i)=>[String(i),t||'(sem tipo)']).sort((a,b)=>a[1].localeCompare(b[1])));
+  ['atMonth','atCarrier','atOrigem','atTipo','atSort'].forEach(id=>el(id).addEventListener('change',()=>{atPage=0;renderAtivas()}));
   el('atSearch').addEventListener('input',()=>{atPage=0;renderAtivas()});
-  el('atReset').onclick=()=>{el('atCarrier').value='';el('atTipo').value='';el('atSearch').value='';if(AT.months.length)el('atMonth').value=AT.months.length-1;atPage=0;renderAtivas()};
+  el('atReset').onclick=()=>{['atCarrier','atOrigem','atTipo'].forEach(i=>el(i).value='');el('atSort').value='desc';el('atSearch').value='';if(AT.months.length)el('atMonth').value=AT.months.length-1;atPage=0;renderAtivas()};
   el('atPrev').onclick=()=>{if(atPage>0){atPage--;drawAtDetail()}};el('atNext').onclick=()=>{if((atPage+1)*PP<atRows.length){atPage++;drawAtDetail()}};
-  el('atCsvCar').onclick=atCsvCar; el('atCsv').onclick=atCsvPlaca;}
+  el('atCsvCar').onclick=atCsvCar; el('atCsv').onclick=atCsvPlaca;})();
 function atRefIdx(){const v=el('atMonth').value;return v===''?AT.months.length-1:+v;}
-function atFiltersBase(){const ci=el('atCarrier').value===''?-1:+el('atCarrier').value,ti=el('atTipo').value===''?-1:+el('atTipo').value,q=el('atSearch').value.trim().toUpperCase();
-  return r=>(ci<0||r[1]===ci)&&(ti<0||r[2]===ti)&&(!q||((r[0]||'').toUpperCase().includes(q)||(AT.carriers[r[1]]||'').toUpperCase().includes(q)));}
-function atScopeRows(){const ri=atRefIdx(),f=atFiltersBase();return AT.rows.filter(r=>r[3]===ri&&f(r));}  // só o mês de referência
+function atFiltersBase(){const cs=msSet(el('atCarrier'),1),os=msSet(el('atOrigem'),1),ts=msSet(el('atTipo'),1),q=el('atSearch').value.trim().toUpperCase();
+  return r=>(!cs||cs.has(r[1]))&&(!ts||ts.has(r[2]))&&(!os||[...os].some(b=>r[4]&b))&&(!q||(r[0]||'').toUpperCase().includes(q)||(AT.carriers[r[1]]||'').toUpperCase().includes(q));}
+function atScopeRows(){const ri=atRefIdx(),f=atFiltersBase();return AT.rows.filter(r=>r[3]===ri&&f(r));}
 function distinctPlates(rows){const s=new Set();rows.forEach(r=>s.add(r[0]));return s.size;}
-function distinctWhere(rows,pred){const s=new Set();rows.forEach(r=>{if(pred(r))s.add(r[0])});return s.size;}
-function renderAtivas(){if(!AT.months.length){el('kpisAt').innerHTML='<div class="note">Sem checklists para calcular placas ativas.</div>';return;}
+// por placa no mês (somando as transportadoras): bits de origem
+function atPlacaBits(rows){const m=new Map();rows.forEach(r=>m.set(r[0],(m.get(r[0])||0)|r[4]));return m;}
+function renderAtivas(){if(!AT.months.length){el('kpisAt').innerHTML='<div class="note">Sem dados de Placas Ativas neste pacote.</div>';return;}
   drawAtKpis();drawAtEvo();drawAtTipo();renderAtTables();}
-function drawAtKpis(){const ri=atRefIdx(),scope=atScopeRows();
-  const total=distinctPlates(scope);
-  const pre=distinctWhere(scope,r=>r[4]&1);
-  const soMig=(()=>{const preSet=new Set();scope.forEach(r=>{if(r[4]&1)preSet.add(r[0])});const s=new Set();scope.forEach(r=>{if((r[4]&2)&&!preSet.has(r[0]))s.add(r[0])});return s.size;})();
-  el('kpisAt').innerHTML='';
-  kpiCard(el('kpisAt'),'total','Placas ativas',total.toLocaleString('pt-BR'),AT.months[ri]||'');
-  kpiCard(el('kpisAt'),'g','Com pré-viagem',pre.toLocaleString('pt-BR'),pctOf(pre,total)+' do total');
-  kpiCard(el('kpisAt'),'b','Só por inspeção do Miguel',soMig.toLocaleString('pt-BR'),'sem pré-viagem no mês');}
-function drawAtEvo(){const f=atFiltersBase();const base=AT.rows.filter(f);
-  const data=AT.months.map((m,mi)=>distinctPlates(base.filter(r=>r[3]===mi)));   // não acumulado: cada mês isolado
+function drawAtKpis(){const ri=atRefIdx(),scope=atScopeRows(),bits=atPlacaBits(scope);
+  const total=bits.size,pre=[...bits.values()].filter(b=>b&1).length,soMig=[...bits.values()].filter(b=>b===2).length,ncar=new Set(scope.map(r=>r[1])).size;
+  const K=el('kpisAt');K.innerHTML='';
+  kpiCard(K,'total','Placas ativas',total.toLocaleString('pt-BR'),AT.months[ri]||'');
+  kpiCard(K,'g','Com pré-viagem',pre.toLocaleString('pt-BR'),pctOf(pre,total)+' do total');
+  kpiCard(K,'b','Só por Auditoria',soMig.toLocaleString('pt-BR'),'sem pré-viagem no mês');
+  kpiCard(K,'a','Transportadoras',ncar.toLocaleString('pt-BR'),'com placa ativa no mês');}
+function drawAtEvo(){const f=atFiltersBase(),base=AT.rows.filter(f);
+  const pre=AT.months.map((m,mi)=>{const b=atPlacaBits(base.filter(r=>r[3]===mi));return [...b.values()].filter(x=>x&1).length;});
+  const mig=AT.months.map((m,mi)=>{const b=atPlacaBits(base.filter(r=>r[3]===mi));return [...b.values()].filter(x=>x===2).length;});
   if(chAtEvo)chAtEvo.destroy();
-  chAtEvo=new Chart(el('chAtEvo'),{type:'bar',data:{labels:AT.months,datasets:[{label:'Placas ativas',data,backgroundColor:'#2563eb'}]},
-    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},datalabels:{display:false}},scales:{y:{beginAtZero:true}}}});}
+  chAtEvo=new Chart(el('chAtEvo'),{type:'bar',data:{labels:AT.months,datasets:[
+      {label:'Com pré-viagem',data:pre,backgroundColor:'#16a34a',stack:'s'},{label:'Só Auditoria',data:mig,backgroundColor:'#2563eb',stack:'s'}]},
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'bottom'},
+      datalabels:{display:ctx=>ctx.datasetIndex===1,anchor:'end',align:'end',color:'#374151',font:{weight:'bold',size:10},formatter:(v,ctx)=>colTotal(ctx).toLocaleString('pt-BR')}},
+      scales:{x:{stacked:true},y:{stacked:true,beginAtZero:true,grace:'10%'}}}});}
 function drawAtTipo(){const scope=atScopeRows(),seen=new Set(),cnt={};
   scope.forEach(r=>{if(seen.has(r[0]))return;seen.add(r[0]);cnt[r[2]]=(cnt[r[2]]||0)+1;});
-  const arr=Object.entries(cnt).map(([i,v])=>[AT.tipos[i],v]).sort((a,b)=>b[1]-a[1]);
+  const arr=Object.entries(cnt).map(([i,v])=>[AT.tipos[i]||'(sem tipo)',v]).sort((a,b)=>b[1]-a[1]);
   if(chAtTipo)chAtTipo.destroy();
   chAtTipo=new Chart(el('chAtTipo'),{type:'doughnut',data:{labels:arr.map(x=>x[0]),datasets:[{data:arr.map(x=>x[1]),backgroundColor:ATCOL,borderWidth:2,borderColor:'#fff'}]},
     options:{responsive:true,maintainAspectRatio:false,cutout:'55%',plugins:{legend:{position:'bottom',labels:{boxWidth:12,font:{size:10}}},
       datalabels:{display:(ctx)=>{const t=ctx.dataset.data.reduce((s,v)=>s+v,0);return t>0&&ctx.dataset.data[ctx.dataIndex]/t>=0.03},color:'#fff',font:{weight:'bold',size:10},formatter:(v,ctx)=>{const t=ctx.dataset.data.reduce((s,x)=>s+x,0);return t>0?(v/t*100).toFixed(0)+'%':''}}}}});}
-function atCarAgg(){const scope=atScopeRows(),by={};
-  scope.forEach(r=>{by[r[1]]=(by[r[1]]||0)+1;});   // 1 linha por (placa × transp) no mês; por transp cada placa aparece 1x
-  let arr=Object.entries(by).map(([i,v])=>[+i,v]);const s=el('atSort').value;
-  if(s==='asc')arr.sort((a,b)=>a[1]-b[1]||String(AT.carriers[a[0]]).localeCompare(AT.carriers[b[0]]));
-  else if(s==='az')arr.sort((a,b)=>String(AT.carriers[a[0]]).localeCompare(AT.carriers[b[0]]));
-  else arr.sort((a,b)=>b[1]-a[1]||String(AT.carriers[a[0]]).localeCompare(AT.carriers[b[0]]));
-  return arr;}
+function atCarAgg(){const by={};
+  atScopeRows().forEach(r=>{const o=by[r[1]]||(by[r[1]]=[r[1],0,0,0]);o[1]++;if(r[4]&1)o[2]++;else o[3]++;});
+  const nm=x=>String(AT.carriers[x[0]]),o=el('atSort').value;
+  return Object.values(by).sort(o==='az'?(a,b)=>nm(a).localeCompare(nm(b)):o==='asc'?(a,b)=>a[1]-b[1]||nm(a).localeCompare(nm(b)):(a,b)=>b[1]-a[1]||nm(a).localeCompare(nm(b)));}
 function renderAtTables(){const arr=atCarAgg(),total=distinctPlates(atScopeRows())||1;
   const tb=el('tbodyAtCar');tb.innerHTML='';
   arr.forEach(r=>{const tr=document.createElement('tr');
-    tr.innerHTML=`<td>${esc(AT.carriers[r[0]])}</td><td>${r[1].toLocaleString('pt-BR')}</td><td>${(r[1]/total*100).toFixed(1)}%</td>`;
+    tr.innerHTML=`<td><b>${esc(AT.carriers[r[0]])}</b></td><td>${r[1].toLocaleString('pt-BR')}</td><td>${r[2].toLocaleString('pt-BR')}</td><td>${r[3].toLocaleString('pt-BR')}</td><td>${(r[1]/total*100).toFixed(1)}%</td>`;
     tb.appendChild(tr);});
   el('atCarCount').textContent=arr.length.toLocaleString('pt-BR')+' transportadoras';
-  const top=arr.slice(0,20);if(chAtCar)chAtCar.destroy();
+  const top=arr.slice(0,25);if(chAtCar)chAtCar.destroy();
   el('cwAtCar').style.height=Math.max(320,top.length*22+70)+'px';
   chAtCar=new Chart(el('chAtCar'),{type:'bar',data:{labels:top.map(x=>AT.carriers[x[0]]),datasets:[{label:'Placas ativas',data:top.map(x=>x[1]),backgroundColor:'#2563eb'}]},
     options:{indexAxis:'y',responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},
-      datalabels:{display:true,anchor:'end',align:'right',color:'#374151',font:{weight:'bold',size:10},formatter:(v)=>v}},scales:{x:{beginAtZero:true}}}});
-  atRows=atScopeRows();drawAtDetail();}
+      datalabels:{display:true,anchor:'end',align:'right',color:'#374151',font:{weight:'bold',size:10},formatter:(v)=>v}},scales:{x:{beginAtZero:true,grace:'10%'}}}});
+  atRows=atScopeRows().slice().sort((a,b)=>String(a[0]).localeCompare(b[0])||String(AT.carriers[a[1]]).localeCompare(AT.carriers[b[1]]));drawAtDetail();}
 function drawAtDetail(){const tb=el('tbodyAt');tb.innerHTML='';
   atRows.slice(atPage*PP,atPage*PP+PP).forEach(r=>{const tr=document.createElement('tr');
-    tr.innerHTML=`<td>${esc(r[0])}</td><td>${esc(AT.carriers[r[1]])}</td><td>${esc(AT.tipos[r[2]])}</td><td>${esc(atOrigLabel(r[4]))}</td>`;
+    tr.innerHTML=`<td>${esc(r[0])}</td><td>${esc(AT.carriers[r[1]])}</td><td>${esc(AT.tipos[r[2]])}</td><td>${esc(atOrigLabel(r[4]))}</td><td>${esc(AT.months[r[3]])}</td>`;
     tb.appendChild(tr);});
   el('atCount').textContent=atRows.length.toLocaleString('pt-BR')+' linhas (placa × transportadora)';
   const pages=Math.max(1,Math.ceil(atRows.length/PP));el('atInfo').textContent=`Página ${atPage+1} de ${pages}`;el('atPrev').disabled=atPage===0;el('atNext').disabled=(atPage+1)>=pages;}
 function atCsvCar(){const arr=atCarAgg(),total=distinctPlates(atScopeRows())||1,mref=AT.months[atRefIdx()]||'';
-  const h=['Transportadora','Placas ativas','% do total','Mes referencia'];const L=[h.join(';')];
-  arr.forEach(r=>L.push([AT.carriers[r[0]],r[1],(r[1]/total*100).toFixed(1)+'%',mref].map(x=>'"'+String(x).replace(/"/g,'""')+'"').join(';')));
+  const h=['Transportadora','Placas ativas','Com pre-viagem','So Auditoria','% do total','Mes'];const L=[h.join(';')];
+  arr.forEach(r=>L.push([AT.carriers[r[0]],r[1],r[2],r[3],(r[1]/total*100).toFixed(1)+'%',mref].map(x=>'"'+String(x).replace(/"/g,'""')+'"').join(';')));
   dl(L.join('\n'),'placas_ativas_por_transportadora.csv');}
-function atCsvPlaca(){const mref=AT.months[atRefIdx()]||'';const h=['Placa','Transportadora','Tipo equip.','Origem','Mes referencia'];const L=[h.join(';')];
-  atScopeRows().forEach(r=>L.push([r[0],AT.carriers[r[1]],AT.tipos[r[2]],atOrigLabel(r[4]),mref].map(x=>'"'+String(x).replace(/"/g,'""')+'"').join(';')));
+function atCsvPlaca(){const h=['Placa','Transportadora','Tipo equip.','Origem','Mes'];const L=[h.join(';')];
+  atRows.forEach(r=>L.push([r[0],AT.carriers[r[1]],AT.tipos[r[2]],atOrigLabel(r[4]),AT.months[r[3]]].map(x=>'"'+String(x).replace(/"/g,'""')+'"').join(';')));
   dl(L.join('\n'),'placas_ativas_detalhe.csv');}
 
 // ================= ABA 7 (BASES / DOWNLOAD) =================
