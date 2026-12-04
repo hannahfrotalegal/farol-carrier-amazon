@@ -983,6 +983,8 @@ body.is-carrier .fd-cmonly{display:none!important}
     document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x.dataset.tab==='farol'));
     document.querySelectorAll('.view').forEach(x=>x.classList.toggle('active',x.id==='view-farol'));
     window.__D=dados; new Function($('appsrc').textContent)();
+    // abre direto no Farol Diário quando há farol publicado para esta visão (04/12/2026); senão fica em Pré-Viagem
+    if(dados.farol&&dados.farol.dias&&dados.farol.dias.length){const tf=document.querySelector('button.tab[data-tab="fdiario"]');if(tf)tf.click();}
     window.scrollTo(0,0); carregando(false); return true;
   }
   function rotulo(key){return key==='_ALL'?'todas as transportadoras':key.split('+').map(s=>s+' · '+nomeS(s)).join(' + ')}
