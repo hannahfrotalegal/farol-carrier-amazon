@@ -171,6 +171,9 @@
   body.is-carrier .tab-adm{display:none}
   /* Placas Ativas (03/12/2026): só Admin Demarco e Amazon */
   body.is-carrier .tab-at,body.is-carrier #view-ativas{display:none!important}
+  /* Média por operação (Auditoria): só Admin e Amazon, e só no pacote geral */
+  body.is-carrier #opPanel{display:none!important}
+  .op-g{color:#15803d;font-weight:700} .op-a{color:#b45309;font-weight:700} .op-r{color:#b91c1c;font-weight:700}
   .ac-grid{display:grid;grid-template-columns:380px minmax(0,1fr);gap:16px;align-items:start}
   .ac-grid>*{min-width:0}
   #view-usuarios td{vertical-align:middle}
@@ -414,7 +417,7 @@
     <div class="f"><label>Mês</label><select id="auMonth"></select></div>
     <div class="f"><label>Placa ou VRID</label><input type="text" id="auSearch" placeholder="placa ou VRID"></div>
     <div class="f"><label>Transportadora</label><select id="auCarrier"></select></div>
-    <div class="f"><label>Operação (site)</label><select id="auSite" disabled title="Regra do site ainda não definida — filtro preparado"></select></div>
+    <div class="f"><label>Operação (site)</label><select id="auSite"></select></div>
     <div class="f"><label>Situação</label><select id="auSit"></select></div>
     <div class="f"><label>Cadastro</label><select id="auCad"></select></div>
     <button class="btn ghost" id="auReset">Limpar</button>
@@ -441,10 +444,23 @@
     <div class="cw" id="cwMg" style="height:300px"><canvas id="chMg"></canvas></div>
     <div class="note" style="margin:6px 0 0">Contagem diária de inspeções de auditoria (já com os filtros do topo), só em dias úteis (segunda a sexta). Use o <b>Período</b> (padrão: últimos 10 dias úteis) ou informe <b>De/Até</b> para ver outras datas.</div>
   </div>
+  <div class="panel" id="opPanel" style="margin-bottom:18px;display:none">
+    <div class="tableTop"><h3 style="margin:0">Média de inspeções por dia — por operação</h3><div class="tag" id="opTag"></div></div>
+    <div class="note" style="margin:6px 0 10px"><b>Média por dia</b> = inspeções ÷ dias na operação. Contam os dias úteis (seg–sex) em que a Auditoria estava escalada no site,
+      <b>inclusive os dias sem nenhuma inspeção</b>. Ficam fora os feriados nacionais e os dias de ausência; dia encerrado mais cedo conta como meio dia,
+      e dia dividido entre duas operações conta meio dia para cada. <b>% da média geral</b> = média da operação ÷ média geral (todas as inspeções ÷ todos os dias).
+      <span class="op-g">verde</span> ≥ 100% · <span class="op-a">amarelo</span> 80–99% · <span class="op-r">vermelho</span> &lt; 80%. Usa os filtros do topo. Visível só para Admin Demarco e Amazon.</div>
+    <div class="grid half" style="margin:0">
+      <div><div style="overflow-x:auto"><table>
+        <thead><tr><th>Operação</th><th>Dias na operação</th><th>Dias sem inspeção</th><th>Inspeções</th><th>Média/dia</th><th>% da média geral</th></tr></thead>
+        <tbody id="tbodyOp"></tbody></table></div></div>
+      <div class="cw" style="height:320px"><canvas id="chOp"></canvas></div>
+    </div>
+  </div>
   <div class="panel">
     <div class="tableTop"><h3 style="margin:0">Detalhe das inspeções de auditor</h3><div class="tag" id="auCount"></div></div>
     <div style="overflow-x:auto"><table>
-      <thead><tr><th>Placa</th><th>Cadastro</th><th>Tipo</th><th>Transportadora</th><th>Data</th><th>Situação</th><th>Motivo da reprovação</th></tr></thead>
+      <thead><tr><th>Placa</th><th>Cadastro</th><th>Tipo</th><th>Transportadora</th><th>Data</th><th>Operação</th><th>Situação</th><th>Motivo da reprovação</th></tr></thead>
       <tbody id="tbodyAu"></tbody>
     </table></div>
     <div class="pager"><button id="auPrev">◀ Anterior</button><span id="auInfo"></span><button id="auNext">Próxima ▶</button></div>
@@ -1506,10 +1522,9 @@ function codList(n){return codOf(n).split(',').map(x=>x.trim()).filter(Boolean)}
 function npl(p){return String(p||'').toUpperCase().replace(/[^A-Z0-9]/g,'')}
 function semAmz(iso){const t=new Date(String(iso).slice(0,10)+'T12:00:00Z');if(isNaN(t))return '';t.setUTCDate(t.getUTCDate()+1);
   const day=t.getUTCDay()||7;t.setUTCDate(t.getUTCDate()+4-day);const y=t.getUTCFullYear();const w=Math.ceil(((t-Date.UTC(y,0,1))/864e5+1)/7);return y+'W'+String(w).padStart(2,'0');}
-const AU_SITES=['CGH7','GRU5','GRU8','GRU9'];   // regra de site: a definir pela Hannah
-// auditor: [placa, tipo, transp, inspetor, data, nNok, motivo, situação, semCadastro(0/1), obs]
+// auditor: [placa, tipo, transp, inspetor, data, nNok, motivo, situação, semCadastro(0/1), operação (site) — pela data, 03/12/2026]
 const AUD=((D.bases&&D.bases.auditor&&D.bases.auditor.rows)||[]).map(r=>({p:r[0],np:npl(r[0]),tipo:String(r[1]||'').toUpperCase(),cods:codList(r[2]),cod:codOf(r[2]),dt:r[4],d:String(r[4]).slice(0,10),
-  nn:r[5],mot:r[6],sit:r[7]||'',sc:r[8]?1:0,w:semAmz(r[4]),m:isoMonth(r[4]),ni:/^(não identificada|placa não informada)/i.test(r[0])}));
+  nn:r[5],mot:r[6],sit:r[7]||'',sc:r[8]?1:0,op:r[9]||'',w:semAmz(r[4]),m:isoMonth(r[4]),ni:/^(não identificada|placa não informada)/i.test(r[0])}));
 const PRE_B=(D.bases&&D.bases.preuso)||{carriers:[],rows:[]};
 const AU_PRE=PRE_B.rows.map(r=>({np:npl(r[0]),cods:codList(PRE_B.carriers[r[2]]),d:String(r[4]).slice(0,10),vr:String(r[6]||'').toUpperCase(),w:semAmz(r[4]),m:isoMonth(r[4])})).filter(x=>x.np);
 const AU_TRIP=D.rows.map(r=>({np:npl(r[5]),cod:D.carriers[r[1]],d:String(r[4]).slice(0,10),vr:String(r[0]||'').toUpperCase(),w:D.weeks[r[2]],m:isoMonth(r[4])})).filter(x=>x.np);
@@ -1520,15 +1535,15 @@ let chCov,chCovCar,auPage=0,auRows=[],AUF=null;
   const ms=[...new Set(AUD.map(a=>a.m).filter(Boolean))].sort((a,b)=>mk(a)-mk(b));opt(el('auMonth'),'','Todos');ms.forEach(m=>opt(el('auMonth'),m,m));
   const cs=[...new Set(AUD.flatMap(a=>a.cods).concat(AU_PRE.flatMap(a=>a.cods)))].sort((a,b)=>a.localeCompare(b));
   msel(el('auCarrier'),cs.map(c=>[c,c]));
-  opt(el('auSite'),'','Todas');AU_SITES.forEach(x=>opt(el('auSite'),x,x));
+  msel(el('auSite'),[...new Set(AUD.map(a=>a.op).filter(Boolean))].sort((a,b)=>a.localeCompare(b)).map(x=>[x,x]));
   opt(el('auSit'),'','Todas');[['Aprovada','Aprovada'],['Reprovada','Reprovada'],['-','Sem situação']].forEach(([v,t])=>opt(el('auSit'),v,t));
   opt(el('auCad'),'','Todos');[['1','Cadastrado'],['0','Não cadastrado']].forEach(([v,t])=>opt(el('auCad'),v,t));
   ['auFrom','auTo','auWeek','auMonth','auCarrier','auSit','auCad','auSite'].forEach(i=>el(i).addEventListener('change',()=>{auPage=0;renderAud()}));
   el('auSearch').addEventListener('input',()=>{auPage=0;renderAud()});
   el('auReset').onclick=()=>{['auFrom','auTo','auWeek','auMonth','auCarrier','auSit','auCad','auSite','auSearch'].forEach(i=>el(i).value='');auPage=0;renderAud()};
   el('auPrev').onclick=()=>{if(auPage>0){auPage--;paintAud()}};el('auNext').onclick=()=>{if((auPage+1)*PP<auRows.length){auPage++;paintAud()}};
-  el('auCsv').onclick=()=>{const h=['Placa','Cadastro','Tipo','Transportadora','Data','Situação','Motivo da reprovação'];const L=[h.join(';')];
-    auRows.forEach(a=>L.push([a.p,a.sc?'Não cadastrado':'Cadastrado',a.tipo,a.cod,a.dt,a.sit,a.nn>0?a.mot:''].map(x=>'"'+String(x==null?'':x).replace(/"/g,'""')+'"').join(';')));dl(L.join('\n'),'inspecoes_auditor.csv');};
+  el('auCsv').onclick=()=>{const h=['Placa','Cadastro','Tipo','Transportadora','Data','Operação','Situação','Motivo da reprovação'];const L=[h.join(';')];
+    auRows.forEach(a=>L.push([a.p,a.sc?'Não cadastrado':'Cadastrado',a.tipo,a.cod,a.dt,a.op,a.sit,a.nn>0?a.mot:''].map(x=>'"'+String(x==null?'':x).replace(/"/g,'""')+'"').join(';')));dl(L.join('\n'),'inspecoes_auditor.csv');};
   el('mgRange').addEventListener('change',renderMiguelDaily);
   el('mgFrom').addEventListener('change',()=>{el('mgRange').value='custom';renderMiguelDaily();});
   el('mgTo').addEventListener('change',()=>{el('mgRange').value='custom';renderMiguelDaily();});
@@ -1536,7 +1551,7 @@ let chCov,chCovCar,auPage=0,auRows=[],AUF=null;
 // filtros comuns (data/semana/mês/transportadora/placa-VRID) para auditoria, pré-viagem e viagens
 function auFiltros(){
   const f={de:el('auFrom').value,ate:el('auTo').value,ws:msSet(el('auWeek')),m:el('auMonth').value,cs:msSet(el('auCarrier')),
-    sit:el('auSit').value,cad:el('auCad').value,q:npl(el('auSearch').value)};
+    sit:el('auSit').value,cad:el('auCad').value,op:msSet(el('auSite')),q:npl(el('auSearch').value)};
   f.qPl=null; if(f.q){const pl=new Set();AU_TRIP.forEach(t=>{if(t.vr.includes(f.q))pl.add(t.np)});f.qPl=pl;}
   f.base=x=>{if(f.de&&x.d<f.de)return false;if(f.ate&&x.d>f.ate)return false;
     if(f.ws&&!f.ws.has(x.w))return false;if(f.m&&x.m!==f.m)return false;
@@ -1548,7 +1563,7 @@ function renderAud(){
   const f=auFiltros();AUF=f;
   auRows=AUD.filter(a=>{if(!f.base(a))return false;
     if(f.sit&&(f.sit==='-'?(a.sit==='Aprovada'||a.sit==='Reprovada'):a.sit!==f.sit))return false;
-    if(f.cad!==''&&(a.sc?'0':'1')!==f.cad)return false;return true;}).sort((x,y)=>x.dt<y.dt?1:x.dt>y.dt?-1:0);
+    if(f.cad!==''&&(a.sc?'0':'1')!==f.cad)return false;if(f.op&&!f.op.has(a.op))return false;return true;}).sort((x,y)=>x.dt<y.dt?1:x.dt>y.dt?-1:0);
   const pre=AU_PRE.filter(f.base), trips=AU_TRIP.filter(f.base);
   const audPl=new Set(auRows.filter(a=>!a.ni).map(a=>a.np)), prePl=new Set(pre.map(x=>x.np)), vrPl=new Set(trips.map(x=>x.np));
   const ap=auRows.filter(a=>a.sit==='Aprovada').length, rp=auRows.filter(a=>a.sit==='Reprovada').length, ss=auRows.length-ap-rp, nc=auRows.filter(a=>a.sc).length;
@@ -1574,6 +1589,7 @@ function renderAud(){
     options:{indexAxis:'y',responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'bottom',labels:{boxWidth:12}},
       datalabels:{display:(ctx)=>ctx.dataset.data[ctx.dataIndex]>0,anchor:'end',align:'right',color:'#374151',font:{weight:'bold',size:9},formatter:(v)=>v}},scales:{x:{beginAtZero:true,grace:'8%'}}}});
   renderMiguelDaily();
+  renderOperacoes();
   paintAud();
 }
 // Auditorias realizadas por dia (com os filtros do topo)
@@ -1583,6 +1599,34 @@ const MG_DS=['dom','seg','ter','qua','qui','sex','sáb'];
 function mgDow(iso){return new Date(iso+'T12:00:00Z').getUTCDay();}
 // só dias úteis: as inspeções do Miguel são de segunda a sexta (Hannah, 02/12/2026)
 function mgEachDay(from,to){const out=[];let d=from,g=0;while(d<=to&&g<600){const w=mgDow(d);if(w!==0&&w!==6)out.push(d);d=mgAddDays(d,1);g++;}return out;}
+// ---- Média de inspeções por dia por operação (03/12/2026) — D.audAgenda só existe no pacote geral ----
+let chOp;
+const AG=(D.audAgenda&&D.audAgenda.dias||[]).map(([d,op,p])=>({d,op,p,w:semAmz(d),m:isoMonth(d)}));
+function renderOperacoes(){const box=el('opPanel');if(!AG.length){box.style.display='none';return;}box.style.display='';
+  const f=AUF, ops=f.op;
+  const dias=AG.filter(x=>(!f.de||x.d>=f.de)&&(!f.ate||x.d<=f.ate)&&(!f.ws||f.ws.has(x.w))&&(!f.m||x.m===f.m)&&(!ops||ops.has(x.op)));
+  const by={};const get=op=>by[op]||(by[op]={op,dias:0,ins:0,diasSet:new Set(),comIns:new Set()});
+  dias.forEach(x=>{const o=get(x.op);o.dias+=x.p;o.diasSet.add(x.d);});
+  auRows.forEach(a=>{if(!a.op)return;const o=get(a.op);o.ins++;o.comIns.add(a.d);});
+  const arr=Object.values(by).filter(o=>o.dias>0);
+  const totI=arr.reduce((s,o)=>s+o.ins,0),totD=arr.reduce((s,o)=>s+o.dias,0),mg=totD>0?totI/totD:0;
+  arr.forEach(o=>{o.med=o.ins/o.dias;o.pct=mg>0?o.med/mg*100:0;o.sem=[...o.diasSet].filter(d=>!o.comIns.has(d)).length;});
+  arr.sort((a,b)=>a.pct-b.pct||a.op.localeCompare(b.op));
+  const fmt=v=>v.toLocaleString('pt-BR',{minimumFractionDigits:1,maximumFractionDigits:1});
+  const cl=p=>p>=100?'op-g':p>=80?'op-a':'op-r';
+  const tb=el('tbodyOp');tb.innerHTML='';
+  arr.forEach(o=>{const tr=document.createElement('tr');
+    tr.innerHTML=`<td><b>${esc(o.op)}</b></td><td>${fmt(o.dias)}</td><td>${o.sem}</td><td>${o.ins.toLocaleString('pt-BR')}</td><td>${fmt(o.med)}</td><td class="${cl(o.pct)}">${o.pct.toFixed(0)}%</td>`;tb.appendChild(tr);});
+  const tr=document.createElement('tr');tr.style.background='#f8fafc';
+  tr.innerHTML=`<td><b>Média geral</b></td><td><b>${fmt(totD)}</b></td><td><b>${arr.reduce((s,o)=>s+o.sem,0)}</b></td><td><b>${totI.toLocaleString('pt-BR')}</b></td><td><b>${fmt(mg)}</b></td><td><b>100%</b></td>`;tb.appendChild(tr);
+  el('opTag').textContent='dias até '+(D.audAgenda.ate?D.audAgenda.ate.split('-').reverse().join('/'):'—');
+  if(chOp)chOp.destroy();
+  chOp=new Chart(el('chOp'),{data:{labels:arr.map(o=>o.op),datasets:[
+      {type:'bar',label:'Média por dia',data:arr.map(o=>+o.med.toFixed(1)),backgroundColor:arr.map(o=>o.pct>=100?'#16a34a':o.pct>=80?'#f59e0b':'#dc2626'),order:2},
+      {type:'line',label:'Média geral ('+fmt(mg)+')',data:arr.map(()=>+mg.toFixed(1)),borderColor:'#1f2937',borderDash:[6,4],pointRadius:0,borderWidth:2,order:1,datalabels:{display:false}}]},
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'bottom'},
+      datalabels:{display:ctx=>ctx.dataset.type==='bar',anchor:'end',align:'end',color:'#374151',font:{weight:'bold',size:10},formatter:v=>fmt(v)}},
+      scales:{y:{beginAtZero:true,grace:'12%'}}}});}
 function renderMiguelDaily(){
   if(!el('chMg'))return;
   const dias=auRows.map(a=>a.d).filter(s=>/^\d{4}-\d{2}-\d{2}$/.test(s));
@@ -1608,7 +1652,7 @@ function sitTag(s){return s==='Aprovada'?'<span class="an1" style="font-weight:7
 function paintAud(){const tb=el('tbodyAu');tb.innerHTML='';
   auRows.slice(auPage*PP,auPage*PP+PP).forEach(a=>{const tr=document.createElement('tr');if(a.sc)tr.className='row-sc';
     const cad=a.sc?'<span class="cad-no">⚠ Não cadastrado</span>':'<span class="cad-ok">✓ Cadastrado</span>';
-    tr.innerHTML=`<td><b style="${a.ni?'color:#b45309':''}">${esc(a.p)}</b></td><td>${cad}</td><td>${esc(a.tipo)}</td><td>${esc(a.cod)}</td><td>${esc(a.dt)}</td><td>${sitTag(a.sit)}</td><td class="${a.nn>0?'an2':'an1'}">${a.nn>0?esc(a.mot):'—'}</td>`;
+    tr.innerHTML=`<td><b style="${a.ni?'color:#b45309':''}">${esc(a.p)}</b></td><td>${cad}</td><td>${esc(a.tipo)}</td><td>${esc(a.cod)}</td><td>${esc(a.dt)}</td><td>${esc(a.op)}</td><td>${sitTag(a.sit)}</td><td class="${a.nn>0?'an2':'an1'}">${a.nn>0?esc(a.mot):'—'}</td>`;
     tb.appendChild(tr);});
   el('auCount').textContent=auRows.length.toLocaleString('pt-BR')+' inspeções';
   const pages=Math.max(1,Math.ceil(auRows.length/PP));el('auInfo').textContent=`Página ${auPage+1} de ${pages}`;el('auPrev').disabled=auPage===0;el('auNext').disabled=(auPage+1)>=pages;}
