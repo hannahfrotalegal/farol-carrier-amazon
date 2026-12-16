@@ -216,6 +216,8 @@
   .pub-bar{height:8px;background:#e5e7eb;border-radius:99px;overflow:hidden;display:none}.pub-bar.on{display:block}
   .pub-bar>div{height:100%;width:0;background:var(--orange);transition:width .2s}
   .lg-ok{display:none;font-size:12.5px;color:var(--green)}
+  .lg-alert{background:#fff7ed;border:1px solid #fdba74;border-left:4px solid #f59e0b;border-radius:10px;padding:10px 12px;font-size:12.5px;line-height:1.45;color:#7c2d12}
+  .lg-alert b{color:#9a3412}
   body.is-amazon .tab-adm{display:none}
   body.is-cm .tab-adm{display:none}
   .tab.tab-fd{background:#0f4c75;color:#d6ecfa}.tab.tab-fd.active{background:var(--bg);color:var(--navy)}
@@ -251,6 +253,7 @@ body.is-carrier .fd-cmonly{display:none!important}
     <form class="lg-form" id="lgForm" autocomplete="on" novalidate>
       <h2>Entrar</h2>
       <div class="lg-sub">Use o e-mail e a senha recebidos da Demarco.</div>
+      <div class="lg-alert"><b>Segurança do acesso:</b> no primeiro acesso, troque a senha recebida da Demarco por uma senha só sua. Depois de entrar, clique em <b>Trocar senha</b>, no topo do painel. Não compartilhe a sua senha.</div>
       <div class="lg-f"><label for="lgMail">E-mail</label><input id="lgMail" type="email" autocomplete="username" placeholder="nome@transportadora.com.br"></div>
       <div class="lg-f"><label for="lgPass">Senha</label><input id="lgPass" type="password" autocomplete="current-password" placeholder="••••••••"></div>
       <div class="lg-link" id="lgForgot">Esqueci minha senha</div>
@@ -566,16 +569,16 @@ body.is-carrier .fd-cmonly{display:none!important}
     <button class="btn" id="fuCsvCar">Baixar CSV (transportadora)</button>
     <button class="btn" id="fuCsv">Baixar CSV (equipamento)</button>
   </div>
-  <div class="note">Tipo de <b>combustível sinalizado</b> por equipamento (fonte: base de Equipamentos). <b>Sem informação</b> = equipamento sem nenhum tipo de combustível sinalizado. Classificação por prioridade: Elétrico › Biometano › Diesel. <i>Quando uma placa atua em mais de uma transportadora, ela conta em <b>cada</b> uma — não há linha com várias transportadoras juntas; por isso a soma por transportadora pode ser maior que o total de equipamentos.</i></div>
+  <div class="note">Tipo de <b>combustível sinalizado</b> por equipamento (fonte: base de Equipamentos). <b>Sem informação</b> = equipamento sem nenhum tipo de combustível sinalizado. <b>Mais de um tipo</b> = equipamento com <b>mais de um tipo de combustível selecionado</b> no cadastro (ex.: Elétrico e Diesel). Veículos híbridos existem, mas são raros: se não for o caso, a transportadora deve corrigir o cadastro deixando só o tipo correto. <i>Quando uma placa atua em mais de uma transportadora, ela conta em <b>cada</b> uma — não há linha com várias transportadoras juntas; por isso a soma por transportadora pode ser maior que o total de equipamentos.</i></div>
   <div class="kpis" id="kpisF"></div>
   <div class="grid two">
     <div class="panel"><h3>Distribuição por combustível</h3><div class="cw"><canvas id="chFuel"></canvas></div></div>
-    <div class="panel"><h3>Top 15 transportadoras — equipamentos SEM informação de combustível</h3><div class="cw" style="height:360px"><canvas id="chFuelSem"></canvas></div></div>
+    <div class="panel"><h3>Top 15 transportadoras — equipamentos sem informação ou com mais de um tipo</h3><div class="cw" style="height:360px"><canvas id="chFuelSem"></canvas></div></div>
   </div>
   <div class="panel" style="margin-bottom:18px">
     <div class="tableTop"><h3 style="margin:0">Combustível por transportadora</h3><div class="tag" id="fuCarCount"></div></div>
     <div style="overflow-x:auto"><table>
-      <thead><tr><th>Transportadora</th><th>Total</th><th>Diesel</th><th>Biometano</th><th>Elétrico</th><th>Sem informação</th></tr></thead>
+      <thead><tr><th>Transportadora</th><th>Total</th><th>Diesel</th><th>Biometano</th><th>Elétrico</th><th>Sem informação</th><th>Mais de um tipo</th></tr></thead>
       <tbody id="tbodyFuCar"></tbody>
     </table></div>
   </div>
@@ -846,11 +849,11 @@ body.is-carrier .fd-cmonly{display:none!important}
       const pc={};P.forEach(p=>Object.entries(p.div.porCar||{}).forEach(([c,v])=>{const o=pc[c]||(pc[c]=[0,0,0,0]);v.forEach((x,i)=>o[i]+=x);}));
       D.div=Object.assign({},P[0].div,{porCar:pc,rows,casadas:s('casadas'),iguais:s('iguais'),divergentes:s('divergentes'),naoComp:s('naoComp'),nomes:Object.assign({},...P.map(p=>p.div.nomes||{}))});}
     // ---------- Combustível (placa: conta 1 vez no total; por transportadora: cada pacote com o seu rótulo) ----------
-    if(P[0].fuel){const car=uni(P.map(p=>p.fuel.carriers)),ci=idx(car),rows=[],vp=new Set(),dist=[0,0,0,0],byc=new Map();
+    if(P[0].fuel){const car=uni(P.map(p=>p.fuel.carriers)),ci=idx(car),rows=[],vp=new Set(),dist=[0,0,0,0,0],byc=new Map();
       P.forEach(p=>{const F=p.fuel;
         F.rows.forEach(r=>{const n=r.slice();n[1]=ci.get(F.carriers[r[1]]);rows.push(n);if(!vp.has(r[0])){vp.add(r[0]);dist[r[3]]++;}});
-        F.byCarrier.forEach(r=>{const c=ci.get(F.carriers[r[0]]),o=byc.get(c)||[c,0,0,0,0];for(let j=1;j<r.length;j++)o[j]=(o[j]||0)+r[j];byc.set(c,o);});});
-      D.fuel=Object.assign({},P[0].fuel,{nomes:Object.assign({},...P.map(p=>p.fuel.nomes||{})),carriers:car,rows,dist,total:vp.size,byCarrier:[...byc.values()].sort((a,b)=>(b[1]+b[2]+b[3]+b[4])-(a[1]+a[2]+a[3]+a[4]))});}
+        F.byCarrier.forEach(r=>{const c=ci.get(F.carriers[r[0]]),o=byc.get(c)||[c,0,0,0,0,0];for(let j=1;j<r.length;j++)o[j]=(o[j]||0)+r[j];byc.set(c,o);});});
+      D.fuel=Object.assign({},P[0].fuel,{nomes:Object.assign({},...P.map(p=>p.fuel.nomes||{})),carriers:car,rows,dist,total:vp.size,byCarrier:[...byc.values()].sort((a,b)=>b.slice(1).reduce((x,y)=>x+(y||0),0)-a.slice(1).reduce((x,y)=>x+(y||0),0))});}
     D.__juntado=P.length;
     return D;
   }
@@ -1614,6 +1617,7 @@ function renderResumo(){
   box.appendChild(resSection('Combustível','fuel',[
     ['total','Total de equipamentos',(fu.total||0).toLocaleString('pt-BR'),''],
     ['r','Sem informação',(fu.sem||0).toLocaleString('pt-BR'),pctOf(fu.sem,fu.total)],
+    ['a','Mais de um tipo',(fu.maisDeUm||0).toLocaleString('pt-BR'),pctOf(fu.maisDeUm,fu.total)],
     ['b','Diesel',(fu.diesel||0).toLocaleString('pt-BR'),pctOf(fu.diesel,fu.total)],
     ['g','Biometano / Elétrico',((fu.biometano||0)+(fu.eletrico||0)).toLocaleString('pt-BR'),(fu.biometano||0)+' + '+(fu.eletrico||0)]]));
   box.querySelectorAll('[data-goto]').forEach(btn2=>btn2.onclick=()=>{const t=document.querySelector('.tab[data-tab="'+btn2.dataset.goto+'"]');if(t)t.click()});
@@ -1841,8 +1845,9 @@ function plcCsvPlaca(){const ver=el('pVer').value||'v';const h=[ver==='v'?'Placa
   dl(L.join('\n'),'documentos_detalhe.csv');}
 
 // ================= ABA 6 (COMBUSTÍVEL) =================
-const FU=D.fuel||{carriers:[],cats:['Diesel','Biometano','Elétrico','Sem informação'],dist:[0,0,0,0],total:0,flagSim:{},byCarrier:[],rows:[]};
-const FUCOL=['#64748b','#16a34a','#2563eb','#dc2626'];
+const FU=D.fuel||{carriers:[],cats:['Diesel','Biometano','Elétrico','Sem informação','Mais de um tipo'],dist:[0,0,0,0,0],total:0,flagSim:{},byCarrier:[],rows:[]};
+if(FU.cats.length<5){FU.cats=FU.cats.concat(['Mais de um tipo']);}   // JSON antigo (4 categorias)
+const FU_SI=3,FU_II=4,FUCOL=['#64748b','#16a34a','#2563eb','#dc2626','#f59e0b'];
 const fuLbl=i=>{const c=FU.carriers[i]||'';const n=(FU.nomes||{})[c];return n&&n!==c?c+' · '+n:c;};
 (function(){const s=el('fuCarrier');if(!s)return;msel(s,FU.carriers.map((c,i)=>[String(i),c]).sort((a,b)=>a[1].localeCompare(b[1])));
   const sc=el('fuCat');opt(sc,'','Todos');FU.cats.forEach((c,i)=>opt(sc,i,c));})();
@@ -1853,33 +1858,38 @@ if(el('fuCarrier')){el('fuCarrier').addEventListener('change',()=>{fuPage=0;rend
   el('fuPrev').onclick=()=>{if(fuPage>0){fuPage--;drawFuelDetail()}};el('fuNext').onclick=()=>{if((fuPage+1)*PP<fuRows.length){fuPage++;drawFuelDetail()}};
   el('fuCsvCar').onclick=fuelCsvCar; el('fuCsv').onclick=fuelCsvEquip;}
 function fuScope(){const cs=msSet(el('fuCarrier'),true),q=el('fuSearch').value.trim().toUpperCase();
-  const dist=[0,0,0,0],byCar={},seen=new Set();   // FU.rows tem 1 linha por (placa x transportadora); dist/total contam a placa 1x
+  const dist=[0,0,0,0,0],byCar={},seen=new Set();   // FU.rows tem 1 linha por (placa x transportadora); dist/total contam a placa 1x
   FU.rows.forEach(r=>{if(cs&&!cs.has(r[1]))return;if(q&&!((r[0]||'').toUpperCase().includes(q)||fuLbl(r[1]).toUpperCase().includes(q)))return;
-    (byCar[r[1]]=byCar[r[1]]||[r[1],0,0,0,0])[1+r[3]]++;
+    (byCar[r[1]]=byCar[r[1]]||[r[1],0,0,0,0,0])[1+r[3]]++;
     if(!seen.has(r[0])){seen.add(r[0]);dist[r[3]]++;}});
   return {dist,total:seen.size,byCarrier:Object.values(byCar)};}
 function renderFuel(){const S=fuScope();drawFuelKpis(S);drawFuelDist(S);drawFuelSem(S);renderFuelTables()}
 function drawFuelKpis(S){const d=S?S.dist:FU.dist,tt=S?S.total:FU.total,t=tt||1;el('kpisF').innerHTML='';
   kpiCard(el('kpisF'),'total','Total de equipamentos',(tt||0).toLocaleString('pt-BR'),'');
   kpiCard(el('kpisF'),'r','Sem informação',(d[3]||0).toLocaleString('pt-BR'),pctOf(d[3],t)+' do total');
+  kpiCard(el('kpisF'),'a','Mais de um tipo',(d[4]||0).toLocaleString('pt-BR'),pctOf(d[4],t)+' do total');
   kpiCard(el('kpisF'),'b','Diesel',(d[0]||0).toLocaleString('pt-BR'),pctOf(d[0],t));
   kpiCard(el('kpisF'),'g','Biometano / Elétrico',((d[1]||0)+(d[2]||0)).toLocaleString('pt-BR'),(d[1]||0)+' + '+(d[2]||0));}
 function drawFuelDist(S){const dist=S?S.dist:FU.dist,t=(S?S.total:FU.total)||1;if(chFuel)chFuel.destroy();
   chFuel=new Chart(el('chFuel'),{type:'doughnut',data:{labels:FU.cats,datasets:[{data:dist,backgroundColor:FUCOL,borderWidth:2,borderColor:'#fff'}]},
     options:{responsive:true,maintainAspectRatio:false,cutout:'55%',plugins:{legend:{position:'bottom',labels:{boxWidth:12}},
       datalabels:{display:(ctx)=>ctx.dataset.data[ctx.dataIndex]/t>=0.02,color:'#fff',font:{weight:'bold',size:11},formatter:(v)=>t>0?(v/t*100).toFixed(0)+'%':''}}}});}
-function drawFuelSem(S){const si=FU.cats.indexOf('Sem informação');const BC=S?S.byCarrier:FU.byCarrier;
-  const arr=BC.map(r=>[fuLbl(r[0]),r[1+si]]).filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]).slice(0,15);if(chFuelSem)chFuelSem.destroy();
-  chFuelSem=new Chart(el('chFuelSem'),{type:'bar',data:{labels:arr.map(x=>x[0]),datasets:[{data:arr.map(x=>x[1]),backgroundColor:'#dc2626'}]},
-    options:{indexAxis:'y',responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},
-      datalabels:{display:true,anchor:'end',align:'right',color:'#374151',font:{weight:'bold',size:10},formatter:(v)=>v}},scales:{x:{beginAtZero:true,grace:'10%'}}}});}
+function drawFuelSem(S){const BC=S?S.byCarrier:FU.byCarrier;   // empilhado: Sem informação + Mais de um tipo (16/12/2026)
+  const arr=BC.map(r=>[fuLbl(r[0]),r[1+FU_SI]||0,r[1+FU_II]||0]).filter(x=>x[1]+x[2]>0).sort((a,b)=>(b[1]+b[2])-(a[1]+a[2])).slice(0,15);if(chFuelSem)chFuelSem.destroy();
+  const tot=arr.map(x=>x[1]+x[2]);
+  chFuelSem=new Chart(el('chFuelSem'),{type:'bar',data:{labels:arr.map(x=>x[0]),datasets:[
+      {label:'Sem informação',data:arr.map(x=>x[1]),backgroundColor:'#dc2626'},
+      {label:'Mais de um tipo',data:arr.map(x=>x[2]),backgroundColor:'#f59e0b'}]},
+    options:{indexAxis:'y',responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'bottom',labels:{boxWidth:12}},
+      datalabels:{display:(ctx)=>ctx.datasetIndex===1&&tot[ctx.dataIndex]>0,anchor:'end',align:'right',color:'#374151',font:{weight:'bold',size:10},formatter:(v,ctx)=>tot[ctx.dataIndex]}},
+      scales:{x:{stacked:true,beginAtZero:true,grace:'10%'},y:{stacked:true}}}});}
 function fuCarAgg(){const cs=msSet(el('fuCarrier'),true),q=el('fuSearch').value.trim().toUpperCase();
   return FU.byCarrier.filter(r=>{if(cs&&!cs.has(r[0]))return false;if(q&&!fuLbl(r[0]).toUpperCase().includes(q))return false;return true;})
-    .map(r=>[r[0],r[1]+r[2]+r[3]+r[4],r[1],r[2],r[3],r[4]]).sort((a,b)=>b[5]-a[5]);}
+    .map(r=>[r[0],r[1]+r[2]+r[3]+r[4]+(r[5]||0),r[1],r[2],r[3],r[4],r[5]||0]).sort((a,b)=>(b[5]+b[6])-(a[5]+a[6]));}
 function renderFuelTables(){
   const agg=fuCarAgg();const tb=el('tbodyFuCar');tb.innerHTML='';
   agg.forEach(r=>{const tr=document.createElement('tr');
-    tr.innerHTML=`<td>${esc(fuLbl(r[0]))}</td><td>${r[1].toLocaleString('pt-BR')}</td><td>${r[2].toLocaleString('pt-BR')}</td><td>${r[3].toLocaleString('pt-BR')}</td><td>${r[4].toLocaleString('pt-BR')}</td><td class="${r[5]>0?'an2':''}">${r[5].toLocaleString('pt-BR')}</td>`;
+    tr.innerHTML=`<td>${esc(fuLbl(r[0]))}</td><td>${r[1].toLocaleString('pt-BR')}</td><td>${r[2].toLocaleString('pt-BR')}</td><td>${r[3].toLocaleString('pt-BR')}</td><td>${r[4].toLocaleString('pt-BR')}</td><td class="${r[5]>0?'an2':''}">${r[5].toLocaleString('pt-BR')}</td><td style="${r[6]>0?'color:#b45309;font-weight:700':''}">${r[6].toLocaleString('pt-BR')}</td>`;
     tb.appendChild(tr);});
   el('fuCarCount').textContent=agg.length.toLocaleString('pt-BR')+' transportadoras';
   const cs=msSet(el('fuCarrier'),true),cat=el('fuCat').value===''?-1:+el('fuCat').value,q=el('fuSearch').value.trim().toUpperCase();
@@ -1890,13 +1900,13 @@ function renderFuelTables(){
 }
 function drawFuelDetail(){const tb=el('tbodyFu');tb.innerHTML='';
   fuRows.slice(fuPage*PP,fuPage*PP+PP).forEach(r=>{const tr=document.createElement('tr');
-    const cl=r[3]===3?'an2':(r[3]===0?'':'an1');
-    tr.innerHTML=`<td>${esc(r[0])}</td><td>${esc(fuLbl(r[1]))}</td><td>${esc(r[2])}</td><td class="${cl}">${esc(FU.cats[r[3]])}</td>`;
+    const cl=r[3]===3?'an2':(r[3]===0||r[3]===4?'':'an1'),st=r[3]===4?' style="color:#b45309;font-weight:700"':'';
+    tr.innerHTML=`<td>${esc(r[0])}</td><td>${esc(fuLbl(r[1]))}</td><td>${esc(r[2])}</td><td class="${cl}"${st}>${esc(FU.cats[r[3]])}</td>`;
     tb.appendChild(tr);});
   el('fuCount').textContent=fuRows.length.toLocaleString('pt-BR')+' equipamentos';
   const pages=Math.max(1,Math.ceil(fuRows.length/PP));el('fuInfo').textContent=`Página ${fuPage+1} de ${pages}`;el('fuPrev').disabled=fuPage===0;el('fuNext').disabled=(fuPage+1)>=pages;}
-function fuelCsvCar(){const agg=fuCarAgg();const h=['Transportadora','Total','Diesel','Biometano','Eletrico','Sem informacao'];const L=[h.join(';')];
-  agg.forEach(r=>L.push([fuLbl(r[0]),r[1],r[2],r[3],r[4],r[5]].map(x=>'"'+String(x).replace(/"/g,'""')+'"').join(';')));
+function fuelCsvCar(){const agg=fuCarAgg();const h=['Transportadora','Total','Diesel','Biometano','Eletrico','Sem informacao','Mais de um tipo'];const L=[h.join(';')];
+  agg.forEach(r=>L.push([fuLbl(r[0]),r[1],r[2],r[3],r[4],r[5],r[6]].map(x=>'"'+String(x).replace(/"/g,'""')+'"').join(';')));
   dl(L.join('\n'),'combustivel_por_transportadora.csv');}
 function fuelCsvEquip(){const h=['Placa','Transportadora','Tipo equipamento','Combustivel'];const L=[h.join(';')];
   fuRows.forEach(r=>L.push([r[0],fuLbl(r[1]),r[2],FU.cats[r[3]]].map(x=>'"'+String(x==null?'':x).replace(/"/g,'""')+'"').join(';')));
