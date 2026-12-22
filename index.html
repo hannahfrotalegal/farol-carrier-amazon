@@ -245,7 +245,7 @@ body.is-carrier .fd-cmonly{display:none!important}
       <div class="lg-title">Gestão Frota Legal <span>- Amazon</span></div>
       <div class="lg-txt">Portal das transportadoras parceiras. Acompanhe a aderência do checklist pré-viagem, as anomalias, as auditorias e a documentação da sua frota.</div>
       <ul class="lg-list">
-        <li><span class="lg-dot">1</span><span><b>Aderente</b> = checklist até 12h antes da viagem · <b>fora do prazo</b> = 12 a 24h · acima de 24h ou depois da viagem = <b>sem inspeção</b>.</span></li>
+        <li><span class="lg-dot">1</span><span><b>Aderente</b> = checklist até 15h antes da viagem (até a W50, o limite era 12h) · <b>fora do prazo</b> = 15 a 24h · acima de 24h ou depois da viagem = <b>sem inspeção</b>.</span></li>
         <li><span class="lg-dot">2</span><span>Cada transportadora vê <b>somente os próprios dados</b>, definidos pelo e-mail de acesso.</span></li>
         <li><span class="lg-dot">3</span><span>Atualização a partir das bases da Amazon e do Frota Legal.</span></li>
       </ul>
@@ -350,7 +350,7 @@ body.is-carrier .fd-cmonly{display:none!important}
     <div class="note" style="margin:6px 0 4px">Percentuais sobre as <b>viagens avaliáveis</b> (aderente + fora do prazo + sem inspeção; "sem data" não entra). Use <b>Ver</b> para alternar gráfico/tabela, ordene por <b>pior aderência</b> para achar as ofensoras e ajuste o <b>mínimo de viagens</b> para ignorar volume muito baixo.</div>
     <div class="cw" id="cwCarrier" style="height:380px"><canvas id="chCarrier"></canvas></div>
     <div id="carTableWrap" style="display:none;overflow-x:auto"><table>
-      <thead><tr><th>Transportadora</th><th>Aderente (≤12h)</th><th>Fora do prazo (12–24h)</th><th>Sem inspeção</th><th>Viagens (aval.)</th></tr></thead>
+      <thead><tr><th>Transportadora</th><th>Aderente (≤15h)</th><th>Fora do prazo (15–24h)</th><th>Sem inspeção</th><th>Viagens (aval.)</th></tr></thead>
       <tbody id="carTbody"></tbody>
     </table></div>
   </div>
@@ -1188,7 +1188,7 @@ const I = D.insp;
 if(window.ChartDataLabels) Chart.register(window.ChartDataLabels);
 Chart.defaults.set('plugins.datalabels',{display:false});
 Chart.defaults.font.size=11;
-const SCL=["Aderente (≤12h)","Fora do prazo (12–24h)","Sem inspeção","Sem data"];
+const SCL=["Aderente (≤15h)","Fora do prazo (15–24h)","Sem inspeção","Sem data"];
 const SCC=["#16a34a","#f59e0b","#dc2626","#94a3b8"];
 const MET=["VRID","Placa","—"]; const ANL=["—","OK","NOK"];
 const PP=50;
@@ -1297,12 +1297,12 @@ let chS,chW,chM,chA,chC;
 function render(){filtered=computeFilter();drawKpis();drawStatus();drawWeek();drawMonth();drawAder();drawAnomChart();drawCarrier();drawTable();drawNote()}
 function counts(rows){const c=[0,0,0,0];rows.forEach(r=>c[r[6]]++);return c}
 function drawNote(){el('note').innerHTML='<b>Como ler:</b> 1 viagem por VRID (multidrop: 1ª perna). '+
-  '<b style="color:#15803d">Aderente</b> = inspeção até 12h antes • <b style="color:#b45309">Fora do prazo</b> = 12h a 24h • '+
+  '<b style="color:#15803d">Aderente</b> = inspeção até 15h antes (até a W50, o limite era 12h) • <b style="color:#b45309">Fora do prazo</b> = 15h a 24h • '+
   '<b style="color:#b91c1c">Sem inspeção</b> = nenhuma inspeção válida (inclui >24h ou após a viagem). <b>Anomalia</b>: NOK = item do checklist reprovado.';}
 function drawKpis(){const c=counts(filtered),t=filtered.length,ev=t-c[3];el('kpis').innerHTML='';
   kpiCard(el('kpis'),'total','Total de viagens',t.toLocaleString('pt-BR'),'');
-  kpiCard(el('kpis'),'g','Aderente (≤12h)',c[0].toLocaleString('pt-BR'),pctOf(c[0],ev)+' das avaliáveis');
-  kpiCard(el('kpis'),'a','Fora do prazo (12–24h)',c[1].toLocaleString('pt-BR'),pctOf(c[1],ev));
+  kpiCard(el('kpis'),'g','Aderente (≤15h)',c[0].toLocaleString('pt-BR'),pctOf(c[0],ev)+' das avaliáveis');
+  kpiCard(el('kpis'),'a','Fora do prazo (15–24h)',c[1].toLocaleString('pt-BR'),pctOf(c[1],ev));
   kpiCard(el('kpis'),'r','Sem inspeção',c[2].toLocaleString('pt-BR'),pctOf(c[2],ev));}
 function drawStatus(){const c=counts(filtered),tot=c[0]+c[1]+c[2]+c[3];if(chS)chS.destroy();
   chS=new Chart(el('chStatus'),{type:'doughnut',data:{labels:SCL,datasets:[{data:c,backgroundColor:SCC,borderWidth:2,borderColor:'#fff'}]},
@@ -1539,9 +1539,9 @@ function render4(){
   kpiCard(el('kpis4'),'b','Viagens sem espelhamento',total.toLocaleString('pt-BR'),'');
   kpiCard(el('kpis4'),'g','Com inspeção',comInsp.toLocaleString('pt-BR'),pctOf(comInsp,total)+' (≤24h)');
   kpiCard(el('kpis4'),'r','Sem inspeção',semInsp.toLocaleString('pt-BR'),pctOf(semInsp,total));
-  kpiCard(el('kpis4'),'a','Fora do prazo (12–24h)',c[1].toLocaleString('pt-BR'),pctOf(c[1],total));
+  kpiCard(el('kpis4'),'a','Fora do prazo (15–24h)',c[1].toLocaleString('pt-BR'),pctOf(c[1],total));
   if(chEsp)chEsp.destroy();
-  chEsp=new Chart(el('chEsp'),{type:'doughnut',data:{labels:['Aderente (≤12h)','Fora do prazo (12–24h)','Sem inspeção'],
+  chEsp=new Chart(el('chEsp'),{type:'doughnut',data:{labels:['Aderente (≤15h)','Fora do prazo (15–24h)','Sem inspeção'],
     datasets:[{data:[c[0],c[1],c[2]+c[3]],backgroundColor:['#16a34a','#f59e0b','#dc2626'],borderWidth:2,borderColor:'#fff'}]},
     options:{responsive:true,maintainAspectRatio:false,cutout:'55%',plugins:{legend:{position:'bottom',labels:{boxWidth:12}},
       datalabels:{display:()=>total>0,color:'#fff',font:{weight:'bold',size:11},formatter:(v)=>total>0?(v/total*100).toFixed(0)+'%':''}}}});
@@ -1582,8 +1582,8 @@ function renderResumo(){
   const pv=R.preViagem, ev=(pv.total||0)-(pv.semdata||0);
   box.appendChild(resSection('Pré-Viagem','farol',[
     ['total','Total de viagens',(pv.total||0).toLocaleString('pt-BR'),''],
-    ['g','Aderente (≤12h)',(pv.aderente||0).toLocaleString('pt-BR'),pctOf(pv.aderente,ev)+' das avaliáveis'],
-    ['a','Fora do prazo (12–24h)',(pv.fora||0).toLocaleString('pt-BR'),pctOf(pv.fora,ev)],
+    ['g','Aderente (≤15h)',(pv.aderente||0).toLocaleString('pt-BR'),pctOf(pv.aderente,ev)+' das avaliáveis'],
+    ['a','Fora do prazo (15–24h)',(pv.fora||0).toLocaleString('pt-BR'),pctOf(pv.fora,ev)],
     ['r','Sem inspeção',(pv.sem||0).toLocaleString('pt-BR'),pctOf(pv.sem,ev)]]));
   const au=R.auditoria;
   box.appendChild(resSection('Auditoria','aud',[
@@ -1612,7 +1612,7 @@ function renderResumo(){
     ['total','Viagens sem espelhamento',(se.total||0).toLocaleString('pt-BR'),''],
     ['g','Com inspeção',(se.comInsp||0).toLocaleString('pt-BR'),pctOf(se.comInsp,se.total)],
     ['r','Sem inspeção',(se.semInsp||0).toLocaleString('pt-BR'),pctOf(se.semInsp,se.total)],
-    ['a','Fora do prazo (12–24h)',(se.fora||0).toLocaleString('pt-BR'),'']]));
+    ['a','Fora do prazo (15–24h)',(se.fora||0).toLocaleString('pt-BR'),'']]));
   const fu=R.combustivel;
   box.appendChild(resSection('Combustível','fuel',[
     ['total','Total de equipamentos',(fu.total||0).toLocaleString('pt-BR'),''],
@@ -2024,7 +2024,7 @@ function renderBases(){if(basesDone)return;basesDone=true;const box=el('basesLis
 
 // ================= ABA DIVERGÊNCIAS (transportadora da viagem × transportadora do checklist) =================
 const DV=D.div||{casadas:0,iguais:0,divergentes:0,naoComp:0,rows:[],nomes:{}};
-const DV_ST=['Aderente (≤12h)','Fora do prazo (12–24h)','Sem inspeção (>24h)','Sem data'];
+const DV_ST=['Aderente (≤15h)','Fora do prazo (15–24h)','Sem inspeção (>24h)','Sem data'];
 const dvNome=s=>s||'—', dvCk=r=>r[11]||'sem código';
 let dvPage=0,dvRows=[],chDvTr,chDvCk;
 (function(){if(!el('dvWeek'))return;
@@ -2097,7 +2097,7 @@ function renderFarolDiario(){if(!FD||!FD.dias||!FD.dias.length)return;
   const dsel=el('fdDia').value||FD.dias[FD.dias.length-1].d, X=FD.dias.find(x=>x.d===dsel), CMs=FD.modo==='all'?el('fdCM').value:'';
   const cmOf=c=>(FD.cm||{})[c], C=X.codes, inCM=ci=>!CMs||cmOf(C[ci])===CMs;
   const TR=X.trips.filter(t=>inCM(t[0])), PU=X.pu.filter(p=>inCM(p[0])), SG=X.seg.filter(s=>inCM(s[2])), AN=X.allnok.filter(a=>inCM(a[4]));
-  const REF=fdDate(X.d), REF_TXT=X.d.split('-').reverse().join('/');
+  const REF=fdDate(X.d), REF_TXT=X.d.split('-').reverse().join('/'), LIMH=X.d>='2026-12-13'?15:12;   // 15h a partir da W51
   // ---------- aderência ----------
   const cnt=[0,0,0,0];TR.forEach(t=>cnt[t[1]]++);const TOT=TR.length,SEMDATA=cnt[3],AVAL=TOT-SEMDATA,share=k=>AVAL?cnt[k]/AVAL:0;
   const hs=TR.filter(t=>t[1]===0&&t[2]!=null).map(t=>t[2]).sort((a,b)=>a-b);
@@ -2145,8 +2145,8 @@ function renderFarolDiario(){if(!FD||!FD.dias||!FD.dias.length)return;
   const anRows=AN.map(a=>`<tr><td><b>${fdEsc(a[0])}</b></td><td>${fdEsc(C[a[4]])}</td><td>${fdEsc(a[3])}</td><td>${fdEsc(a[2])}</td><td style="text-align:right">${a[1]}</td></tr>`).join('');
   el('fdBox').innerHTML=`
 <div class="fd-sec">Aderência do Checklist de Pré-Uso <small>${REF_TXT}${titCM} · viagens Amazon × checklist antes do check-in</small></div>
-<div class="kpis">${k('total','Viagens do dia',fdNbr(TOT),'1 viagem por VRID')+k('g','Aderente',fdPct(share(0)),fdNbr(cnt[0])+' viagens · ≤ 12h antes')+
-  k('a','Fora do prazo',fdPct(share(1)),fdNbr(cnt[1])+' viagens · 12h a 24h antes')+k('r','Sem inspeção',fdPct(share(2)),fdNbr(cnt[2])+' viagens · sem checklist válido')+
+<div class="kpis">${k('total','Viagens do dia',fdNbr(TOT),'1 viagem por VRID')+k('g','Aderente',fdPct(share(0)),fdNbr(cnt[0])+' viagens · ≤ '+LIMH+'h antes')+
+  k('a','Fora do prazo',fdPct(share(1)),fdNbr(cnt[1])+' viagens · '+LIMH+'h a 24h antes')+k('r','Sem inspeção',fdPct(share(2)),fdNbr(cnt[2])+' viagens · sem checklist válido')+
   k('b','Antecedência mediana',MED==null?'—':MED.toFixed(1).replace('.',',')+'h','checklist → check-in (aderentes)')}</div>
 ${(()=>{
   const pCM=`<div class="panel"><h3>Ranking de Carrier Managers <span class="tag">% de aderência</span></h3><div class="cw" style="height:270px"><canvas id="fdChCM"></canvas></div></div>`;
@@ -2181,7 +2181,7 @@ ${nokRows.length?`<div class="panel" style="margin-bottom:18px"><h3>Inspeções 
   <div style="overflow-x:auto"><table><thead><tr><th>Placa</th><th>Transportadora</th><th>Inspecionada em</th><th>Item NOK</th><th>Seção</th><th>Observação</th></tr></thead><tbody>${nokRows.join('')}</tbody></table></div></div>`:''}
 <details class="fd-how"><summary>Como é calculado</summary>
   <p><b>Aderência:</b> 1 viagem por VRID. Casamento pelo VRID do checklist; sem VRID, pela placa. Vale a inspeção mais recente feita até o check-in programado:
-  <b>Aderente</b> ≤ 12h antes · <b>Fora do prazo</b> 12h–24h · <b>Sem inspeção</b> &gt; 24h, após a viagem ou inexistente. % sobre viagens avaliáveis (total − sem data).
+  <b>Aderente</b> ≤ ${LIMH}h antes${LIMH===15?' (até a W50, o limite era 12h)':''} · <b>Fora do prazo</b> ${LIMH}h–24h · <b>Sem inspeção</b> &gt; 24h, após a viagem ou inexistente. % sobre viagens avaliáveis (total − sem data).
   Transportadora = “carrier” da base master. Semana Amazon = domingo a sábado.</p>
   <p><b>Conformidade do Pré-Uso</b> = itens conformes ÷ (conformes + não conformes), excluindo “Não se aplica”. Ranking de itens e transportadoras: transportadora do checklist.</p>
   <p><b>Inspeção de Segurança:</b> inspeção in loco (presencial) do veículo, com resultado Aprovada ou Reprovada — análise independente do Pré-Uso.</p></details>`;
