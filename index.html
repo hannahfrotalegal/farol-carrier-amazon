@@ -69,6 +69,8 @@
   th{background:#fafbfc;font-size:11px;text-transform:uppercase;letter-spacing:.03em;color:var(--muted);cursor:pointer;user-select:none}
   td.wrapc{white-space:normal;max-width:340px}
   tbody tr:hover{background:#f9fafb}
+  .obdot{display:inline-block;width:9px;height:9px;border-radius:50%;background:#2563eb;margin-right:6px;vertical-align:middle;flex:none;cursor:help}
+  .oblg{font-size:11.5px;color:#475569;display:inline-flex;align-items:center}
   .badge{display:inline-block;padding:3px 9px;border-radius:20px;font-size:11px;font-weight:700}
   .b0{background:#dcfce7;color:#15803d} .b1{background:#fef3c7;color:#b45309} .b2{background:#fee2e2;color:#b91c1c} .b3{background:#f1f5f9;color:#475569}
   .an1{color:#15803d;font-weight:700} .an2{color:#b91c1c;font-weight:700}
@@ -317,15 +319,15 @@ body.is-carrier .fd-cmonly{display:none!important}
   <div class="kpis" id="kpis"></div>
   <div class="grid two">
     <div class="panel"><h3>Distribuição por status</h3><div class="cw"><canvas id="chStatus"></canvas></div></div>
-    <div class="panel"><h3>Viagens por semana</h3><div class="cw"><canvas id="chWeek"></canvas></div></div>
+    <div class="panel"><h3>Unidades por semana <span class="tag">viagens · placa-dia Open Book = 1</span></h3><div class="cw"><canvas id="chWeek"></canvas></div></div>
   </div>
   <div class="grid two">
     <div class="panel"><h3>Anomalia (inspeções casadas)</h3><div class="cw"><canvas id="chAnom"></canvas></div></div>
-    <div class="panel"><h3>Viagens por mês</h3><div class="cw"><canvas id="chMonth"></canvas></div></div>
+    <div class="panel"><h3>Unidades por mês <span class="tag">viagens · placa-dia Open Book = 1</span></h3><div class="cw"><canvas id="chMonth"></canvas></div></div>
   </div>
   <div class="grid half">
-    <div class="panel"><h3>Aderência por semana <span class="tag">% das viagens avaliáveis</span></h3><div class="cw"><canvas id="chAdW"></canvas></div></div>
-    <div class="panel"><h3>Aderência por mês <span class="tag">% das viagens avaliáveis</span></h3><div class="cw"><canvas id="chAdM"></canvas></div></div>
+    <div class="panel"><h3>Aderência por semana <span class="tag">% das unidades avaliáveis</span></h3><div class="cw"><canvas id="chAdW"></canvas></div></div>
+    <div class="panel"><h3>Aderência por mês <span class="tag">% das unidades avaliáveis</span></h3><div class="cw"><canvas id="chAdM"></canvas></div></div>
   </div>
   <div class="panel" style="margin-bottom:18px">
     <div class="tableTop"><h3 style="margin:0">Aderência por transportadora</h3>
@@ -340,22 +342,22 @@ body.is-carrier .fd-cmonly{display:none!important}
           <option value="az" selected>A → Z</option>
           <option value="worst">Pior aderência</option>
           <option value="best">Melhor aderência</option>
-          <option value="vol">Mais viagens</option>
-          <option value="volasc">Menos viagens</option>
+          <option value="vol">Mais unidades</option>
+          <option value="volasc">Menos unidades</option>
         </select>
-        <label style="font-size:12px;color:#555">Mín. viagens</label>
+        <label style="font-size:12px;color:#555">Mín. unidades</label>
         <input type="number" id="carMin" value="20" min="0" step="10" style="width:72px;padding:4px 6px">
       </div>
     </div>
-    <div class="note" style="margin:6px 0 4px">Percentuais sobre as <b>viagens avaliáveis</b> (aderente + fora do prazo + sem inspeção; "sem data" não entra). Use <b>Ver</b> para alternar gráfico/tabela, ordene por <b>pior aderência</b> para achar as ofensoras e ajuste o <b>mínimo de viagens</b> para ignorar volume muito baixo.</div>
+    <div class="note" style="margin:6px 0 4px">Percentuais sobre as <b>unidades avaliáveis</b> (aderente + fora do prazo + sem inspeção; "sem data" não entra). Cada viagem conta 1, e as viagens <b>Open Book</b> contam 1 por placa-dia. Use <b>Ver</b> para alternar gráfico/tabela, ordene por <b>pior aderência</b> para achar as ofensoras e ajuste o <b>mínimo de viagens</b> para ignorar volume muito baixo.</div>
     <div class="cw" id="cwCarrier" style="height:380px"><canvas id="chCarrier"></canvas></div>
     <div id="carTableWrap" style="display:none;overflow-x:auto"><table>
-      <thead><tr><th>Transportadora</th><th>Aderente (≤15h)</th><th>Fora do prazo (15–24h)</th><th>Sem inspeção</th><th>Viagens (aval.)</th></tr></thead>
+      <thead><tr><th>Transportadora</th><th>Aderente (≤15h)</th><th>Fora do prazo (15–24h)</th><th>Sem inspeção</th><th>Unidades (aval.)</th></tr></thead>
       <tbody id="carTbody"></tbody>
     </table></div>
   </div>
   <div class="panel">
-    <div class="tableTop"><h3 style="margin:0">Detalhe das viagens</h3><div class="tag" id="tblCount"></div></div>
+    <div class="tableTop"><h3 style="margin:0">Detalhe das viagens</h3><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><span class="oblg"><span class="obdot"></span>Viagem Open Book: conta 1 checklist por placa-dia (passe o mouse na bolinha)</span><div class="tag" id="tblCount"></div></div></div>
     <div style="overflow-x:auto"><table>
       <thead><tr>
         <th data-k="0">VRID</th><th data-k="1">Transportadora</th><th data-k="2">Semana</th>
@@ -1294,17 +1296,29 @@ function computeFilter(){
     return true;});
 }
 let chS,chW,chM,chA,chC;
-function render(){filtered=computeFilter();drawKpis();drawStatus();drawWeek();drawMonth();drawAder();drawAnomChart();drawCarrier();drawTable();drawNote()}
-function counts(rows){const c=[0,0,0,0];rows.forEach(r=>c[r[6]]++);return c}
+// ---- Regra Open Book (Amazon, 28/12/2026): rows[i][11] = Dia da base Eficiência nas viagens Open Book.
+// Viagens Open Book contam 1 por placa-dia (transportadora + placa do Master + dia); status da placa-dia = melhor status
+// das viagens dela. Demais viagens contam 1 por viagem. Semana sem base Eficiência = regra atual (1 por viagem).
+const obK=r=>r.length>11&&r[11]?r[1]+'|'+r[5]+'|'+r[11]:null;
+const OBU=new Map();D.rows.forEach(r=>{const k=obK(r);if(!k)return;const o=OBU.get(k)||{n:0,s:9};o.n++;o.s=Math.min(o.s,r[6]);OBU.set(k,o);});
+function units(rows){const m=new Map(),out=[];rows.forEach(r=>{const k=obK(r);if(!k){out.push({s:r[6],c:r[1],w:r[2],m:r[3],n:1});return;}
+  const kk=k+'#'+r[2];let u=m.get(kk);if(!u){u={s:9,c:r[1],w:r[2],m:r[3],n:0,ob:1};m.set(kk,u);out.push(u);}u.n++;u.s=Math.min(u.s,r[6]);});return out;}
+let PVU=[];
+function render(){filtered=computeFilter();PVU=units(filtered);drawKpis();drawStatus();drawWeek();drawMonth();drawAder();drawAnomChart();drawCarrier();drawTable();drawNote()}
+function counts(rows){const c=[0,0,0,0];rows.forEach(r=>c[Array.isArray(r)?r[6]:r.s]++);return c}
 function drawNote(){el('note').innerHTML='<b>Como ler:</b> 1 viagem por VRID (multidrop: 1ª perna). '+
   '<b style="color:#15803d">Aderente</b> = inspeção até 15h antes (até a W50, o limite era 12h) • <b style="color:#b45309">Fora do prazo</b> = 15h a 24h • '+
-  '<b style="color:#b91c1c">Sem inspeção</b> = nenhuma inspeção válida (inclui >24h ou após a viagem). <b>Anomalia</b>: NOK = item do checklist reprovado.';}
-function drawKpis(){const c=counts(filtered),t=filtered.length,ev=t-c[3];el('kpis').innerHTML='';
-  kpiCard(el('kpis'),'total','Total de viagens',t.toLocaleString('pt-BR'),'');
+  '<b style="color:#b91c1c">Sem inspeção</b> = nenhuma inspeção válida (inclui >24h ou após a viagem). <b>Anomalia</b>: NOK = item do checklist reprovado.'+
+  '<br><span class="obdot"></span><b>Open Book</b> (a partir da W52): as viagens Open Book da mesma placa no mesmo dia contam como <b>1 unidade</b>, aderente se pelo menos um checklist do dia for aderente. As demais viagens contam 1 por viagem.'+
+  ' Semanas com base Open Book: '+((D.openbook&&D.openbook.semanas||[]).map(x=>x.slice(8,10)+'/'+x.slice(5,7)).map(x=>'semana de '+x).join(', ')||'nenhuma')+
+  '. Semana sem a base (ex.: a semana corrente, até a base chegar na segunda) segue 1 por viagem. A aba Farol Diário continua em 1 checklist por viagem.';}
+function drawKpis(){const c=counts(PVU),t=PVU.length,ev=t-c[3],nob=PVU.filter(u=>u.ob).length;el('kpis').innerHTML='';
+  if(nob)kpiCard(el('kpis'),'total','Total de unidades',t.toLocaleString('pt-BR'),filtered.length.toLocaleString('pt-BR')+' viagens · '+nob.toLocaleString('pt-BR')+' placas-dia Open Book');
+  else kpiCard(el('kpis'),'total','Total de viagens',t.toLocaleString('pt-BR'),'');
   kpiCard(el('kpis'),'g','Aderente (≤15h)',c[0].toLocaleString('pt-BR'),pctOf(c[0],ev)+' das avaliáveis');
   kpiCard(el('kpis'),'a','Fora do prazo (15–24h)',c[1].toLocaleString('pt-BR'),pctOf(c[1],ev));
   kpiCard(el('kpis'),'r','Sem inspeção',c[2].toLocaleString('pt-BR'),pctOf(c[2],ev));}
-function drawStatus(){const c=counts(filtered),tot=c[0]+c[1]+c[2]+c[3];if(chS)chS.destroy();
+function drawStatus(){const c=counts(PVU),tot=c[0]+c[1]+c[2]+c[3];if(chS)chS.destroy();
   chS=new Chart(el('chStatus'),{type:'doughnut',data:{labels:SCL,datasets:[{data:c,backgroundColor:SCC,borderWidth:2,borderColor:'#fff'}]},
     options:{responsive:true,maintainAspectRatio:false,cutout:'55%',plugins:{legend:{position:'bottom',labels:{boxWidth:12,font:{size:11}}},
       datalabels:{display:(ctx)=>tot>0&&ctx.dataset.data[ctx.dataIndex]/tot>=0.03,color:'#fff',font:{weight:'bold',size:11},formatter:(v)=>tot>0?(v/tot*100).toFixed(0)+'%':''}}}});}
@@ -1316,8 +1330,8 @@ function stackedBar(canvas,labels,series,horizontal){
   return new Chart(el(canvas),{type:'bar',data:{labels,datasets:[0,1,2,3].map(s=>({label:SCL[s],data:series[s],backgroundColor:SCC[s]}))},
     options:{indexAxis:horizontal?'y':'x',responsive:true,maintainAspectRatio:false,scales:{x:{stacked:true},y:{stacked:true}},
       plugins:{legend:{position:'bottom',labels:{boxWidth:12,font:{size:10}}},datalabels:stackLabels()}}});}
-function drawWeek(){const L=D.weeks,S=[0,1,2,3].map(()=>L.map(()=>0));filtered.forEach(r=>S[r[6]][r[2]]++);if(chW)chW.destroy();chW=stackedBar('chWeek',L,S,false)}
-function drawMonth(){const L=D.months,S=[0,1,2,3].map(()=>L.map(()=>0));filtered.forEach(r=>S[r[6]][r[3]]++);if(chM)chM.destroy();chM=stackedBar('chMonth',L,S,false)}
+function drawWeek(){const L=D.weeks,S=[0,1,2,3].map(()=>L.map(()=>0));PVU.forEach(u=>S[u.s][u.w]++);if(chW)chW.destroy();chW=stackedBar('chWeek',L,S,false)}
+function drawMonth(){const L=D.months,S=[0,1,2,3].map(()=>L.map(()=>0));PVU.forEach(u=>{if(u.m>=0)S[u.s][u.m]++});if(chM)chM.destroy();chM=stackedBar('chMonth',L,S,false)}
 // Aderência por semana / por mês (10/12/2026): barras empilhadas 100% — aderente, fora do prazo, sem inspeção (sem data fica fora, como no dash)
 let chAdW,chAdM;
 function pctBar(canvas,labels,series){const tot=labels.map((_,i)=>series[0][i]+series[1][i]+series[2][i]);
@@ -1328,9 +1342,9 @@ function pctBar(canvas,labels,series){const tot=labels.map((_,i)=>series[0][i]+s
       tooltip:{callbacks:{label:c=>c.dataset.label+': '+c.raw.toFixed(1).replace('.',',')+'% ('+c.dataset._n[c.dataIndex].toLocaleString('pt-BR')+' de '+tot[c.dataIndex].toLocaleString('pt-BR')+')'}},
       datalabels:{display:c=>c.raw>=6,color:'#fff',font:{weight:'bold',size:9},formatter:v=>Math.round(v)+'%'}}}});}
 function drawAder(){const W=[0,1,2].map(()=>D.weeks.map(()=>0)),M=[0,1,2].map(()=>D.months.map(()=>0));
-  filtered.forEach(r=>{if(r[6]>2)return;W[r[6]][r[2]]++;if(r[3]>=0)M[r[6]][r[3]]++;});
+  PVU.forEach(u=>{if(u.s>2)return;W[u.s][u.w]++;if(u.m>=0)M[u.s][u.m]++;});
   if(chAdW)chAdW.destroy();if(chAdM)chAdM.destroy();chAdW=pctBar('chAdW',D.weeks,W);chAdM=pctBar('chAdM',D.months,M);}
-function drawCarrier(){const map={};filtered.forEach(r=>{(map[r[1]]=map[r[1]]||[0,0,0,0])[r[6]]++});
+function drawCarrier(){const map={};PVU.forEach(u=>{(map[u.c]=map[u.c]||[0,0,0,0])[u.s]++});
   let arr=Object.entries(map).map(([i,v])=>{const ev=v[0]+v[1]+v[2];return {name:D.carriers[i],v,tot:v[0]+v[1]+v[2]+v[3],ev,ader:ev>0?v[0]/ev:-1};});
   const minV=Math.max(0,+((el('carMin')&&el('carMin').value)||0));const sort=(el('carSort')&&el('carSort').value)||'az';
   arr=arr.filter(a=>a.tot>=minV);
@@ -1359,14 +1373,16 @@ function drawTable(){
   const rows=filtered.slice().sort((a,b)=>{let x=a[sortK],y=b[sortK];if(sortK===9){x=x===''?-1e9:x;y=y===''?-1e9:y}if(x<y)return -sortDir;if(x>y)return sortDir;return 0});
   const tb=el('tbody');tb.innerHTML='';
   rows.slice(page*PP,page*PP+PP).forEach(r=>{const tr=document.createElement('tr');
-    tr.innerHTML=`<td>${esc(r[0])}</td><td>${esc(D.carriers[r[1]])}</td><td>${esc(D.weeks[r[2]])}</td>`+
+    const ok_=obK(r),ou=ok_&&OBU.get(ok_);
+    const dot=ou?`<span class="obdot" title="Viagem Open Book · placa-dia ${esc(r[5])} ${r[11].slice(8,10)}/${r[11].slice(5,7)}: ${ou.n} viage${ou.n>1?'ns':'m'} · status da placa-dia: ${SCL[ou.s].split(' (')[0]}"></span>`:'';
+    tr.innerHTML=`<td style="white-space:nowrap">${dot}${esc(r[0])}</td><td>${esc(D.carriers[r[1]])}</td><td>${esc(D.weeks[r[2]])}</td>`+
       `<td>${esc(r[4])}</td><td>${esc(r[5])}</td><td><span class="badge b${r[6]}">${SCL[r[6]].split(' (')[0]}</span></td>`+
       `<td><span class="tag">${MET[r[7]]}</span></td><td>${esc(r[8])}</td><td>${r[9]===''?'':(r[9]+'h')}</td><td class="an${r[10]}">${ANL[r[10]]}</td>`;
     tb.appendChild(tr);});
   el('tblCount').textContent=filtered.length.toLocaleString('pt-BR')+' viagens';
   const pages=Math.max(1,Math.ceil(filtered.length/PP));el('pinfo').textContent=`Página ${page+1} de ${pages}`;el('prev').disabled=page===0;el('next').disabled=(page+1)>=pages;}
-function exportCsv(){const h=['VRID','Transportadora','Semana','Mes','Data viagem','Placa','Status','Match','Data inspecao','Horas antes','Anomalia'];const L=[h.join(';')];
-  filtered.forEach(r=>L.push([r[0],D.carriers[r[1]],D.weeks[r[2]],D.months[r[3]],r[4],r[5],SCL[r[6]].split(' (')[0],MET[r[7]],r[8],r[9],ANL[r[10]]].map(x=>'"'+String(x==null?'':x).replace(/"/g,'""')+'"').join(';')));
+function exportCsv(){const h=['VRID','Transportadora','Semana','Mes','Data viagem','Placa','Status','Match','Data inspecao','Horas antes','Anomalia','Open Book','Dia placa-dia','Status placa-dia'];const L=[h.join(';')];
+  filtered.forEach(r=>{const ou=obK(r)&&OBU.get(obK(r));L.push([r[0],D.carriers[r[1]],D.weeks[r[2]],D.months[r[3]],r[4],r[5],SCL[r[6]].split(' (')[0],MET[r[7]],r[8],r[9],ANL[r[10]],ou?'Sim':'Não',ou?r[11]:'',ou?SCL[ou.s].split(' (')[0]:''].map(x=>'"'+String(x==null?'':x).replace(/"/g,'""')+'"').join(';'))});
   dl(L.join('\n'),'farol_viagens_filtrado.csv');}
 
 // ================= helpers inspeções =================
@@ -1581,7 +1597,7 @@ function renderResumo(){
   el('resumoNote').innerHTML=`<b>Resumo geral do farol.</b> Mês corrente: <b>${esc(R.mesCorrente)}</b> • gerado em ${esc(D.generated)}. Clique em "abrir aba" para o detalhe de cada indicador.`;
   const pv=R.preViagem, ev=(pv.total||0)-(pv.semdata||0);
   box.appendChild(resSection('Pré-Viagem','farol',[
-    ['total','Total de viagens',(pv.total||0).toLocaleString('pt-BR'),''],
+    pv.placasDiaOB?['total','Total de unidades',(pv.total||0).toLocaleString('pt-BR'),(pv.viagens||0).toLocaleString('pt-BR')+' viagens · '+pv.placasDiaOB.toLocaleString('pt-BR')+' placas-dia Open Book']:['total','Total de viagens',(pv.total||0).toLocaleString('pt-BR'),''],
     ['g','Aderente (≤15h)',(pv.aderente||0).toLocaleString('pt-BR'),pctOf(pv.aderente,ev)+' das avaliáveis'],
     ['a','Fora do prazo (15–24h)',(pv.fora||0).toLocaleString('pt-BR'),pctOf(pv.fora,ev)],
     ['r','Sem inspeção',(pv.sem||0).toLocaleString('pt-BR'),pctOf(pv.sem,ev)]]));
@@ -2180,7 +2196,7 @@ ${AN.length?`<div class="panel" style="margin-bottom:18px"><div class="tableTop"
 ${nokRows.length?`<div class="panel" style="margin-bottom:18px"><h3>Inspeções reprovadas — itens não conformes (NOK)</h3>
   <div style="overflow-x:auto"><table><thead><tr><th>Placa</th><th>Transportadora</th><th>Inspecionada em</th><th>Item NOK</th><th>Seção</th><th>Observação</th></tr></thead><tbody>${nokRows.join('')}</tbody></table></div></div>`:''}
 <details class="fd-how"><summary>Como é calculado</summary>
-  <p><b>Aderência:</b> 1 viagem por VRID. Casamento pelo VRID do checklist; sem VRID, pela placa. Vale a inspeção mais recente feita até o check-in programado:
+  <p><b>Aderência:</b> 1 viagem por VRID (aqui, como no farol em PDF, não se aplica a regra Open Book, que aparece na aba Pré-Viagem). Casamento pelo VRID do checklist; sem VRID, pela placa. Vale a inspeção mais recente feita até o check-in programado:
   <b>Aderente</b> ≤ ${LIMH}h antes${LIMH===15?' (até a W50, o limite era 12h)':''} · <b>Fora do prazo</b> ${LIMH}h–24h · <b>Sem inspeção</b> &gt; 24h, após a viagem ou inexistente. % sobre viagens avaliáveis (total − sem data).
   Transportadora = “carrier” da base master. Semana Amazon = domingo a sábado.</p>
   <p><b>Conformidade do Pré-Uso</b> = itens conformes ÷ (conformes + não conformes), excluindo “Não se aplica”. Ranking de itens e transportadoras: transportadora do checklist.</p>
