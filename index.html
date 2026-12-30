@@ -71,6 +71,7 @@
   tbody tr:hover{background:#f9fafb}
   .obdot{display:inline-block;width:9px;height:9px;border-radius:50%;background:#2563eb;margin-right:6px;vertical-align:middle;flex:none;cursor:help}
   .oblg{font-size:11.5px;color:#475569;display:inline-flex;align-items:center}
+  .reag{border-bottom:1px dotted #64748b;cursor:help}.reag-i{color:#2563eb;font-size:11px;font-weight:700}
   .badge{display:inline-block;padding:3px 9px;border-radius:20px;font-size:11px;font-weight:700}
   .b0{background:#dcfce7;color:#15803d} .b1{background:#fef3c7;color:#b45309} .b2{background:#fee2e2;color:#b91c1c} .b3{background:#f1f5f9;color:#475569}
   .an1{color:#15803d;font-weight:700} .an2{color:#b91c1c;font-weight:700}
@@ -357,7 +358,7 @@ body.is-carrier .fd-cmonly{display:none!important}
     </table></div>
   </div>
   <div class="panel">
-    <div class="tableTop"><h3 style="margin:0">Detalhe das viagens</h3><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><span class="oblg"><span class="obdot"></span>Viagem Open Book: conta 1 checklist por placa-dia (passe o mouse na bolinha)</span><div class="tag" id="tblCount"></div></div></div>
+    <div class="tableTop"><h3 style="margin:0">Detalhe das viagens</h3><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><span class="oblg"><span class="obdot"></span>Viagem Open Book: conta 1 checklist por placa-dia (passe o mouse na bolinha)</span><span class="oblg"><span class="reag-i" style="margin-right:5px">↻</span>Viagem reagendada (passe o mouse no VRID)</span><div class="tag" id="tblCount"></div></div></div>
     <div style="overflow-x:auto"><table>
       <thead><tr>
         <th data-k="0">VRID</th><th data-k="1">Transportadora</th><th data-k="2">Semana</th>
@@ -802,6 +803,7 @@ body.is-carrier .fd-cmonly{display:none!important}
      Object.assign(D,{rows,carriers,weeks,months,cat,total:rows.length});}
     // ---------- códigos (nome -> código) ----------
     D.codigos=Object.assign({},...P.map(p=>p.codigos||{}));
+    D.reag=Object.assign({},...P.map(p=>p.reag||{}));   // viagens reagendadas (30/12/2026)
     // ---------- Auditoria + pré-uso (bases) ----------
     {const aud=[],va=new Set();P.forEach(p=>((p.bases&&p.bases.auditor&&p.bases.auditor.rows)||[]).forEach(r=>{const k=r[0]+'|'+r[4];if(va.has(k))return;va.add(k);aud.push(r);}));
      const pc=uni(P.map(p=>(p.bases&&p.bases.preuso&&p.bases.preuso.carriers)||[])),pci=idx(pc),pt=uni(P.map(p=>(p.bases&&p.bases.preuso&&p.bases.preuso.tipos)||[])),pti=idx(pt);
@@ -1309,6 +1311,7 @@ function counts(rows){const c=[0,0,0,0];rows.forEach(r=>c[Array.isArray(r)?r[6]:
 function drawNote(){el('note').innerHTML='<b>Como ler:</b> 1 viagem por VRID (multidrop: 1ª perna). '+
   '<b style="color:#15803d">Aderente</b> = inspeção até 15h antes (até a W50, o limite era 12h) • <b style="color:#b45309">Fora do prazo</b> = 15h a 24h • '+
   '<b style="color:#b91c1c">Sem inspeção</b> = nenhuma inspeção válida (inclui >24h ou após a viagem). <b>Anomalia</b>: NOK = item do checklist reprovado.'+
+  '<br><span class="reag-i">↻</span> <b>Viagem reagendada</b>: o mesmo VRID voltou numa master de outro dia; vale a programação mais recente (passe o mouse no VRID para ver a anterior).'+
   '<br><span class="obdot"></span><b>Open Book</b> (a partir da W52): as viagens Open Book da mesma placa no mesmo dia contam como <b>1 unidade</b>, aderente se pelo menos um checklist do dia for aderente. As demais viagens contam 1 por viagem.'+
   ' Semanas com base Open Book: '+((D.openbook&&D.openbook.semanas||[]).map(x=>x.slice(8,10)+'/'+x.slice(5,7)).map(x=>'semana de '+x).join(', ')||'nenhuma')+
   '. Semana sem a base (ex.: a semana corrente, até a base chegar na segunda) segue 1 por viagem. A aba Farol Diário continua em 1 checklist por viagem.';}
@@ -1375,14 +1378,16 @@ function drawTable(){
   rows.slice(page*PP,page*PP+PP).forEach(r=>{const tr=document.createElement('tr');
     const ok_=obK(r),ou=ok_&&OBU.get(ok_);
     const dot=ou?`<span class="obdot" title="Viagem Open Book · placa-dia ${esc(r[5])} ${r[11].slice(8,10)}/${r[11].slice(5,7)}: ${ou.n} viage${ou.n>1?'ns':'m'} · status da placa-dia: ${SCL[ou.s].split(' (')[0]}"></span>`:'';
-    tr.innerHTML=`<td style="white-space:nowrap">${dot}${esc(r[0])}</td><td>${esc(D.carriers[r[1]])}</td><td>${esc(D.weeks[r[2]])}</td>`+
+    const rg=(D.reag||{})[r[0]],fdt=x=>x?x.slice(8,10)+'/'+x.slice(5,7)+' '+x.slice(11,16):'';
+    const vcell=rg?`<span class="reag" title="Viagem reagendada: estava na master de ${fdt(rg.de)}${rg.placa?' (placa '+esc(rg.placa)+')':''} e foi reprogramada para ${fdt(rg.para)}. Vale a programação mais recente.">${esc(r[0])} <span class="reag-i">↻</span></span>`:esc(r[0]);
+    tr.innerHTML=`<td style="white-space:nowrap">${dot}${vcell}</td><td>${esc(D.carriers[r[1]])}</td><td>${esc(D.weeks[r[2]])}</td>`+
       `<td>${esc(r[4])}</td><td>${esc(r[5])}</td><td><span class="badge b${r[6]}">${SCL[r[6]].split(' (')[0]}</span></td>`+
       `<td><span class="tag">${MET[r[7]]}</span></td><td>${esc(r[8])}</td><td>${r[9]===''?'':(r[9]+'h')}</td><td class="an${r[10]}">${ANL[r[10]]}</td>`;
     tb.appendChild(tr);});
   el('tblCount').textContent=filtered.length.toLocaleString('pt-BR')+' viagens';
   const pages=Math.max(1,Math.ceil(filtered.length/PP));el('pinfo').textContent=`Página ${page+1} de ${pages}`;el('prev').disabled=page===0;el('next').disabled=(page+1)>=pages;}
-function exportCsv(){const h=['VRID','Transportadora','Semana','Mes','Data viagem','Placa','Status','Match','Data inspecao','Horas antes','Anomalia','Open Book','Dia placa-dia','Status placa-dia'];const L=[h.join(';')];
-  filtered.forEach(r=>{const ou=obK(r)&&OBU.get(obK(r));L.push([r[0],D.carriers[r[1]],D.weeks[r[2]],D.months[r[3]],r[4],r[5],SCL[r[6]].split(' (')[0],MET[r[7]],r[8],r[9],ANL[r[10]],ou?'Sim':'Não',ou?r[11]:'',ou?SCL[ou.s].split(' (')[0]:''].map(x=>'"'+String(x==null?'':x).replace(/"/g,'""')+'"').join(';'))});
+function exportCsv(){const h=['VRID','Transportadora','Semana','Mes','Data viagem','Placa','Status','Match','Data inspecao','Horas antes','Anomalia','Open Book','Dia placa-dia','Status placa-dia','Reagendada (programação anterior)'];const L=[h.join(';')];
+  filtered.forEach(r=>{const ou=obK(r)&&OBU.get(obK(r));L.push([r[0],D.carriers[r[1]],D.weeks[r[2]],D.months[r[3]],r[4],r[5],SCL[r[6]].split(' (')[0],MET[r[7]],r[8],r[9],ANL[r[10]],ou?'Sim':'Não',ou?r[11]:'',ou?SCL[ou.s].split(' (')[0]:'',(D.reag||{})[r[0]]?D.reag[r[0]].de+' '+(D.reag[r[0]].placa||''):''].map(x=>'"'+String(x==null?'':x).replace(/"/g,'""')+'"').join(';'))});
   dl(L.join('\n'),'farol_viagens_filtrado.csv');}
 
 // ================= helpers inspeções =================
